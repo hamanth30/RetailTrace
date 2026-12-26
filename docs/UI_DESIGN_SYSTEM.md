@@ -7,3 +7,7 @@ The compact layout stacks visits with fixed bottom navigation and space for safe
 The week control is distinct from the historical reference line. Dashboard metrics come from summary responses and active plan items. Local edits are labelled as drafts. Candidate status is separate from the priority band. An explanation expands on demand with month values, units, reasons, factor points and missing evidence. The planner keeps notes optional. It contains no charts, GPS requirement or implied completed visits.
 
 Use masked screenshots for review. Do not distribute real names or free-text notes. Browser automation checks layout overflow and key interactions. Formal accessibility and physical-device review remain separate.
+
+## Outlet profile
+
+Prioritize the outlet code, label, category rank, dated snapshot and discussion focus. Keep detailed scoring, exact monthly figures, remarks and data gaps behind keyboard-operable disclosures. Pair the amount or units line with month labels and explicit Zero and N/A states. Stack sections on narrow screens and pair billing with questions from 950px. Show the selected week's draft or saved status independently.

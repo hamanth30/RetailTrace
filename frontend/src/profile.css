@@ -1,0 +1,168 @@
+.profile,
+.profile-grid,
+.profile .rail {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.profile .link {
+  justify-self: start;
+}
+.profile .inline,
+.profile h2,
+.profile .row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.profile h1,
+.profile h2,
+.profile h3 {
+  line-height: 1.25;
+}
+.profile h1 {
+  font-size: clamp(24px, 4vw, 34px);
+  margin-bottom: -8px;
+}
+.profile h2 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.profile h3 {
+  font-size: 15px;
+}
+.profile .rail {
+  position: static;
+}
+.profile p {
+  line-height: 1.55;
+  margin: 6px 0;
+  color: #334155;
+  font-size: 14px;
+}
+.profile .panel {
+  min-width: 0;
+}
+.brief {
+  background: #e1f5f0;
+  padding: 18px;
+  border-radius: 16px;
+  border-left: 4px solid #0f766e;
+}
+.brief > strong,
+.beat-context strong,
+.periods strong {
+  display: block;
+  font-size: 18px;
+  margin-top: 6px;
+}
+.profile summary,
+.beat-context a {
+  cursor: pointer;
+  color: #115e59;
+  font-weight: 650;
+  font-size: 14px;
+  padding: 12px 0;
+}
+.periods,
+.stripMonths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0;
+}
+.periods > div,
+.stripMonths span,
+.tip {
+  background: #f1f5f9;
+  padding: 10px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.change {
+  margin: 12px 0 22px;
+  font-size: 14px;
+}
+.plot {
+  height: 195px;
+  margin-top: 12px;
+}
+.tip {
+  background: white;
+  border: 1px solid #cbd5e1;
+}
+.stripMonths {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+}
+.stripMonths span {
+  padding: 6px 0;
+  text-align: center;
+  font-size: 12px;
+  color: #115e59;
+  background: #ccfbf1;
+}
+.stripMonths .gap {
+  background: #f1f5f9;
+  color: #475569;
+}
+.stripMonths .zero {
+  background: #fef3c7;
+  color: #854d0e;
+}
+.stripMonths b {
+  display: block;
+}
+.billing button {
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.billing button[aria-pressed="true"] {
+  background: #0f766e;
+  color: white;
+}
+.billing table {
+  font-size: 13px;
+  text-align: left;
+  width: 100%;
+}
+.billing td {
+  padding: 6px 0;
+}
+.prepare li,
+.timeline article {
+  display: flex;
+  gap: 12px;
+  border-top: 1px solid #e2e8f0;
+  padding: 14px 0;
+  font-size: 14px;
+}
+.prepare ol {
+  padding: 0;
+  margin-top: 12px;
+}
+.prepare li > b {
+  border-radius: 50%;
+  color: #115e59;
+  background: #ccfbf1;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+.timeline article {
+  display: block;
+  border-left: 2px solid #99f6e4;
+  padding-left: 14px;
+}
+@media (min-width: 950px) {
+  .profile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

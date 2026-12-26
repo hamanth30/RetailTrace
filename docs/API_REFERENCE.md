@@ -51,3 +51,15 @@ Example request shape using supplied identifiers. Sending it would create a demo
 ~~~json
 {"revision":0,"capacity":10,"confirm":true,"items":[{"outlet_code":"OA0595","day":"2026-12-29","source":"recovery","note":""}]}
 ~~~
+
+## Outlet intelligence
+
+`GET /api/v1/outlets/{outlet_code}/intelligence` requires OA followed by four digits. Returns 422 for invalid format, 404 for a missing outlet and 503 for unavailable storage. The Profile schema includes town, status, credit_days, registered_location, recommendation, six months, timeline, preparation and gaps. Numeric amounts serialize as decimal strings. Missing observations have null value and units. Treat remarks as private.
+
+Selected fields for OA0595 from the original CSV calculation
+
+```json
+{"recommendation":{"outlet_code":"OA0595","category":"recovery","rank":1,"score":"81.78","reference_date":"2026-07-31","billing":{"percent":"-63.56"},"visits":{"days":56}},"preparation":{"version":"1.0","outlet_type":"Mobile Specialist"}}
+```
+
+Week and BDM belong to the existing `GET /api/v1/bdms/{bdm_code}/beat-plans/{week}`. The profile reuses this state and sends no PUT.

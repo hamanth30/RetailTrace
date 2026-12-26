@@ -218,7 +218,9 @@ def recommend(
     if visits.days is not None:
         days = policy.recovery_days if recovery else policy.coverage_days
         age = min(D(1), D(visits.days) / days)
-        reasons.append(f"Last recorded visit {visits.days} days ago.")
+        reasons.append(
+            f"Last recorded visit {visits.days} days before the {as_of} snapshot."
+        )
     elif visits.no_recorded_visits:
         age = D(1)
         reasons.append("No recorded visit in the extract. Confirm coverage.")

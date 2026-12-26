@@ -246,8 +246,13 @@ def run(page, offline, write):
 
 
 class FrontendHandler(SimpleHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        pass
+
     def do_GET(self):
-        if urlsplit(self.path).path in ("/beat", "/outlets"):
+        if urlsplit(self.path).path.startswith("/outlets/") or urlsplit(
+            self.path
+        ).path in ("/beat", "/outlets"):
             self.path = "/index.html"
         super().do_GET()
 

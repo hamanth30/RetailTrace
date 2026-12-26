@@ -1,3 +1,4 @@
+import { OutletLink } from "./OutletLink";
 import { useState } from "react";
 import {
   ChevronDown,
@@ -41,9 +42,12 @@ export function Explanation({ code }: { code: string }) {
   const data = useData<Rec>("/outlets/" + code + "/priority");
   const r = data.data;
   if (!r) return <Feedback {...data} />;
+  return <PriorityDetails r={r} />;
+}
+export function PriorityDetails({ r }: { r: Rec }) {
   const amount = (p: typeof r.billing.current) =>
     p
-      ? Number(p.value).toLocaleString("en-IN") + " · " + p.units + " units"
+      ? Number(p.value).toLocaleString("en-GB") + " · " + p.units + " units"
       : "Unavailable";
   return (
     <div className="why">
@@ -101,7 +105,11 @@ function Card({
         </div>
         <small>{r.outlet_code}</small>
       </div>
-      <h3>{r.outlet_name?.trim() || r.outlet_code}</h3>
+      <h3>
+        <OutletLink code={r.outlet_code}>
+          {r.outlet_name?.trim() || r.outlet_code}
+        </OutletLink>
+      </h3>
       <div className="meta">
         {r.type} · {r.reporting_town} · <Assignment row={r} />
       </div>

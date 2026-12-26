@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { WeekContext } from "./OutletLink";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { useMatch, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   CalendarDays,
@@ -33,6 +34,7 @@ import {
 import { Feedback, Recommendations } from "./Recommendations";
 import { Add, Capacity, Planner, Review } from "./Planner";
 
+const Profile = lazy(() => import("./Profile"));
 const links = [
   { to: "/", title: "Dashboard", icon: LayoutDashboard },
   { to: "/beat", title: "Beat Plan", icon: CalendarDays },
@@ -121,14 +123,23 @@ function Workspace({
   choose: (v: string) => void;
   config: Config;
 }) {
-  const [week, setWeek] = useState(startOf(config.today, config.week_start));
+  const [week, setWeek] = useState(() => {
+    const q = new URLSearchParams(window.location.search).get("week");
+    return startOf(
+      q && /^\d{4}-\d{2}-\d{2}$/.test(q) && Number.isFinite(Date.parse(q))
+        ? q
+        : config.today,
+      config.week_start,
+    );
+  });
+  const profileCode = useMatch("/outlets/:outletCode")?.params.outletCode;
   const location = useLocation(),
     nav = useNavigate();
   const code = bdm.bdm_code;
   const path = "/bdms/" + code + "/recommendations",
     planPath = "/bdms/" + code + "/beat-plans/" + week;
-  const summary = useData<Summary>(path + "/summary");
-  const directory = useData<Rec[]>(path + "?limit=100");
+  const summary = useData<Summary>(profileCode ? "" : path + "/summary");
+  const directory = useData<Rec[]>(profileCode ? "" : path + "?limit=100");
   const saved = useData<Plan>(planPath);
   const [edited, set] = useState<Plan>(),
     [confirmed, persist] = useState<Plan>();
@@ -231,7 +242,7 @@ function Workspace({
       </aside>
       <header>
         <Brand />
-        <b>{current.title}</b>
+        <b>{profileCode ? "Outlet profile" : current.title}</b>
         <label className="identity">
           <Users />
           Demo BDM
@@ -251,241 +262,265 @@ function Workspace({
         </label>
       </header>
       <main className="content">
-        <div className="top">
-          <div>
-            <div className="eyebrow">
-              Demo · {bdm.territory} · {code}
-            </div>
-            <h1>
-              {planner
-                ? "Weekly beat plan"
-                : manual
-                  ? "Browse outlets"
-                  : bdm.territory + " overview"}
-            </h1>
-          </div>
-          <div>
-            <small>Planning week · IST</small>
-            <div className="week">
-              <button
-                aria-label="Previous week"
-                onClick={() => switchWeek(datePlus(week, -7))}
-              >
-                <ChevronLeft />
-              </button>
-              <label>
-                <CalendarDays />
-                {label(week)} – {label(datePlus(week, 6), true)}
-                <input
-                  aria-label="Select planning week"
-                  type="date"
-                  value={week}
-                  onChange={(e) =>
-                    e.target.value &&
-                    switchWeek(startOf(e.target.value, config.week_start))
-                  }
-                />
-              </label>
-              <button
-                aria-label="Next week"
-                onClick={() => switchWeek(datePlus(week, 7))}
-              >
-                <ChevronRight />
-              </button>
-            </div>
-          </div>
-        </div>
-        {stats && (
-          <div className="context">
-            Historical insights · {label(stats.reference_date, true)} · Billing
-            period provisional · Currency unconfirmed
-          </div>
-        )}
-        {message && (
-          <div role="status" className="notice">
-            {message}
-          </div>
-        )}
-        {dirty && (
-          <div className="notice row spread">
-            Unsaved changes
-            <button
-              className="link"
-              onClick={() => {
-                if (discard()) {
-                  set(undefined);
-                  persist(undefined);
-                  saved.retry();
-                  notify("");
-                  fail("");
-                }
-              }}
-            >
-              Discard & reload
-            </button>
-          </div>
-        )}
-        {!plan && (
-          <Feedback
-            loading="Loading weekly plan…"
-            error={saved.error && "Weekly plan unavailable."}
-            retry={saved.retry}
-          />
-        )}
-        {!stats || !directory.data ? (
-          <Feedback error={summary.error || directory.error} retry={retry} />
-        ) : (
-          <>
-            {!manual && !planner && (
-              <section className="metrics">
-                <button onClick={() => nav("/outlets")}>
-                  <Store />
-                  <span>
-                    Candidate outlets<strong>{stats.total}</strong>
-                  </span>
-                </button>
-                <button onClick={() => next("recovery")}>
-                  <TrendingDown />
-                  <span>
-                    High recovery
-                    <strong>{stats.categories.recovery.High}</strong>
-                  </span>
-                </button>
-                <button onClick={() => next("coverage")}>
-                  <Compass />
-                  <span>
-                    High coverage
-                    <strong>{stats.categories.coverage.High}</strong>
-                  </span>
-                </button>
-                <button onClick={() => nav("/beat")}>
-                  <CalendarDays />
-                  <span>
-                    {dirty ? "Draft visits" : "Planned visits"}
-                    <strong>
-                      {plan ? stops.length + " / " + plan.capacity : "—"}
-                    </strong>
-                  </span>
-                </button>
-              </section>
-            )}
-            <div className="columns">
-              <div id="suggestions">
-                {planner ? (
-                  plan && (
-                    <Planner
-                      plan={plan}
-                      edit={edit}
-                      dirty={dirty}
-                      rows={rows}
-                      browse={() => nav("/outlets")}
-                      review={() => confirmPlan(true)}
-                    />
-                  )
-                ) : (
-                  <Recommendations
-                    key={current.to}
-                    path={path}
-                    rows={rows}
-                    codes={plan?.items.map((s) => s.outlet_code) || []}
-                    manual={manual}
-                    add={open}
-                    category={category}
-                    change={change}
-                  />
-                )}
-              </div>
-              <div className="rail">
-                {plan && !planner && (
-                  <section className="panel preview">
-                    <div className="row spread">
-                      <h2>This beat</h2>
-                      <span className="pill">
-                        {dirty
-                          ? "Draft"
-                          : plan.revision
-                            ? "Saved"
-                            : "Not saved"}
-                      </span>
-                    </div>
-                    <Capacity plan={plan} />
-                    {Array.from({ length: 7 }, (_, i) => datePlus(week, i)).map(
-                      (day) => {
-                        const visits = stops.filter((s) => s.day === day);
-                        return (
-                          <div className="strip" key={day}>
-                            <b>{dayName(day)}</b>
-                            <span>{label(day)}</span>
-                            <i>
-                              {visits.length
-                                ? visits.length +
-                                  (visits.length === 1 ? " visit" : " visits")
-                                : "—"}
-                            </i>
-                          </div>
-                        );
-                      },
-                    )}
+        <WeekContext.Provider value={week}>
+          {profileCode ? (
+            <Suspense fallback={<p role="status">Loading profile...</p>}>
+              <Profile
+                key={profileCode}
+                code={profileCode}
+                bdm={code}
+                week={week}
+                plan={plan}
+                dirty={dirty}
+                retry={saved.retry}
+                error={saved.error}
+              />
+            </Suspense>
+          ) : (
+            <>
+              <div className="top">
+                <div>
+                  <div className="eyebrow">
+                    Demo · {bdm.territory} · {code}
+                  </div>
+                  <h1>
+                    {planner
+                      ? "Weekly beat plan"
+                      : manual
+                        ? "Browse outlets"
+                        : bdm.territory + " overview"}
+                  </h1>
+                </div>
+                <div>
+                  <small>Planning week · IST</small>
+                  <div className="week">
                     <button
-                      className="primary full"
-                      onClick={() => nav("/beat")}
+                      aria-label="Previous week"
+                      onClick={() => switchWeek(datePlus(week, -7))}
                     >
-                      {plan.revision || dirty
-                        ? "Open beat plan"
-                        : "Build weekly beat"}
-                      <ArrowRight />
+                      <ChevronLeft />
                     </button>
-                  </section>
-                )}
-                <section className="panel caution">
-                  <h3>
-                    <TriangleAlert />
-                    {stats.ambiguous} ambiguous assignments
-                  </h3>
-                  <p>
-                    Territories are inferred from town and visit history.
-                    Confirm responsibility before travelling.
-                  </p>
+                    <label>
+                      <CalendarDays />
+                      {label(week)} – {label(datePlus(week, 6), true)}
+                      <input
+                        aria-label="Select planning week"
+                        type="date"
+                        value={week}
+                        onChange={(e) =>
+                          e.target.value &&
+                          switchWeek(startOf(e.target.value, config.week_start))
+                        }
+                      />
+                    </label>
+                    <button
+                      aria-label="Next week"
+                      onClick={() => switchWeek(datePlus(week, 7))}
+                    >
+                      <ChevronRight />
+                    </button>
+                  </div>
+                </div>
+              </div>
+              {stats && (
+                <div className="context">
+                  Historical insights · {label(stats.reference_date, true)} ·
+                  Billing period provisional · Currency unconfirmed
+                </div>
+              )}
+              {message && (
+                <div role="status" className="notice">
+                  {message}
+                </div>
+              )}
+              {dirty && (
+                <div className="notice row spread">
+                  Unsaved changes
                   <button
                     className="link"
-                    onClick={() =>
-                      nav(planner ? "/" : manual ? "/" : "/outlets")
-                    }
+                    onClick={() => {
+                      if (discard()) {
+                        set(undefined);
+                        persist(undefined);
+                        saved.retry();
+                        notify("");
+                        fail("");
+                      }
+                    }}
                   >
-                    {planner || manual
-                      ? "Review recommendations"
-                      : "Browse outlets"}
-                    <ArrowRight />
+                    Discard & reload
                   </button>
-                </section>
-              </div>
-            </div>
-          </>
-        )}
-        {adding && plan && (
-          <Add
-            row={adding}
-            week={week}
-            manual={manual}
-            close={() => add(undefined)}
-            save={(s) => {
-              edit({ ...plan, items: [...plan.items, s] });
-              add(undefined);
-              notify(s.outlet_code + " added to draft");
-            }}
-          />
-        )}
-        {review && plan && (
-          <Review
-            code={code}
-            plan={plan}
-            rows={rows}
-            close={() => confirmPlan(false)}
-            busy={busy}
-            error={error}
-            save={save}
-          />
-        )}
+                </div>
+              )}
+              {!plan && (
+                <Feedback
+                  loading="Loading weekly plan…"
+                  error={saved.error && "Weekly plan unavailable."}
+                  retry={saved.retry}
+                />
+              )}
+              {!stats || !directory.data ? (
+                <Feedback
+                  error={summary.error || directory.error}
+                  retry={retry}
+                />
+              ) : (
+                <>
+                  {!manual && !planner && (
+                    <section className="metrics">
+                      <button onClick={() => nav("/outlets")}>
+                        <Store />
+                        <span>
+                          Candidate outlets<strong>{stats.total}</strong>
+                        </span>
+                      </button>
+                      <button onClick={() => next("recovery")}>
+                        <TrendingDown />
+                        <span>
+                          High recovery
+                          <strong>{stats.categories.recovery.High}</strong>
+                        </span>
+                      </button>
+                      <button onClick={() => next("coverage")}>
+                        <Compass />
+                        <span>
+                          High coverage
+                          <strong>{stats.categories.coverage.High}</strong>
+                        </span>
+                      </button>
+                      <button onClick={() => nav("/beat")}>
+                        <CalendarDays />
+                        <span>
+                          {dirty ? "Draft visits" : "Planned visits"}
+                          <strong>
+                            {plan ? stops.length + " / " + plan.capacity : "—"}
+                          </strong>
+                        </span>
+                      </button>
+                    </section>
+                  )}
+                  <div className="columns">
+                    <div id="suggestions">
+                      {planner ? (
+                        plan && (
+                          <Planner
+                            plan={plan}
+                            edit={edit}
+                            dirty={dirty}
+                            rows={rows}
+                            browse={() => nav("/outlets")}
+                            review={() => confirmPlan(true)}
+                          />
+                        )
+                      ) : (
+                        <Recommendations
+                          key={current.to}
+                          path={path}
+                          rows={rows}
+                          codes={plan?.items.map((s) => s.outlet_code) || []}
+                          manual={manual}
+                          add={open}
+                          category={category}
+                          change={change}
+                        />
+                      )}
+                    </div>
+                    <div className="rail">
+                      {plan && !planner && (
+                        <section className="panel preview">
+                          <div className="row spread">
+                            <h2>This beat</h2>
+                            <span className="pill">
+                              {dirty
+                                ? "Draft"
+                                : plan.revision
+                                  ? "Saved"
+                                  : "Not saved"}
+                            </span>
+                          </div>
+                          <Capacity plan={plan} />
+                          {Array.from({ length: 7 }, (_, i) =>
+                            datePlus(week, i),
+                          ).map((day) => {
+                            const visits = stops.filter((s) => s.day === day);
+                            return (
+                              <div className="strip" key={day}>
+                                <b>{dayName(day)}</b>
+                                <span>{label(day)}</span>
+                                <i>
+                                  {visits.length
+                                    ? visits.length +
+                                      (visits.length === 1
+                                        ? " visit"
+                                        : " visits")
+                                    : "—"}
+                                </i>
+                              </div>
+                            );
+                          })}
+                          <button
+                            className="primary full"
+                            onClick={() => nav("/beat")}
+                          >
+                            {plan.revision || dirty
+                              ? "Open beat plan"
+                              : "Build weekly beat"}
+                            <ArrowRight />
+                          </button>
+                        </section>
+                      )}
+                      <section className="panel caution">
+                        <h3>
+                          <TriangleAlert />
+                          {stats.ambiguous} ambiguous assignments
+                        </h3>
+                        <p>
+                          Territories are inferred from town and visit history.
+                          Confirm responsibility before travelling.
+                        </p>
+                        <button
+                          className="link"
+                          onClick={() =>
+                            nav(planner ? "/" : manual ? "/" : "/outlets")
+                          }
+                        >
+                          {planner || manual
+                            ? "Review recommendations"
+                            : "Browse outlets"}
+                          <ArrowRight />
+                        </button>
+                      </section>
+                    </div>
+                  </div>
+                </>
+              )}
+              {adding && plan && (
+                <Add
+                  row={adding}
+                  week={week}
+                  manual={manual}
+                  close={() => add(undefined)}
+                  save={(s) => {
+                    edit({ ...plan, items: [...plan.items, s] });
+                    add(undefined);
+                    notify(s.outlet_code + " added to draft");
+                  }}
+                />
+              )}
+              {review && plan && (
+                <Review
+                  code={code}
+                  plan={plan}
+                  rows={rows}
+                  close={() => confirmPlan(false)}
+                  busy={busy}
+                  error={error}
+                  save={save}
+                />
+              )}
+            </>
+          )}
+        </WeekContext.Provider>
       </main>
     </div>
   );

@@ -28,6 +28,7 @@ export type Summary = {
   categories: Record<Rec["category"], { High: number }>;
 };
 export type Stop = {
+  history?: { action: string; from: string; to: string }[];
   outlet_code: string;
   day: string;
   source: string;
@@ -61,6 +62,7 @@ export async function request<T>(
         }
       : {}),
   });
+  if (res.status === 404) throw Error("Record unavailable");
   if (!res.ok)
     throw Error(
       res.status === 409
@@ -84,9 +86,15 @@ export function useData<T>(path: string, version = 0) {
       .then((data) => {
         if (alive) set({ key, data });
       })
-      .catch(() => {
+      .catch((e) => {
         if (alive)
-          set({ key, error: "Data unavailable. Check your connection." });
+          set({
+            key,
+            error:
+              e instanceof Error && e.message === "Record unavailable"
+                ? e.message
+                : "Data unavailable. Check your connection.",
+          });
       })
       .finally(() => clearTimeout(timer));
     return () => {

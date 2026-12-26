@@ -25,3 +25,7 @@ For BDM003 filter coverage and High. OA0057 ranks fourth with 84.12. Both compar
 Select BDM009 and inspect the recovery explanation for OA0595. Verify 81.78, the two billing months and 56 days since last recorded visit. Select the desired week and add a visit date. For a coverage example view OA0057 separately under BDM003 before editing, or use an eligible BDM009 coverage suggestion for the same plan. Use the Beat Plan page to move, reorder or remove a draft. Confirm the weekly review only when authorized. A saved demo is a plan and does not count as a completed visit.
 
 Verified persistent demo · choose BDM009, navigate to Beat Plan and select the week of 28 December 2026. OA0595 remains planned for 29 December. OA0361 moved from 30 to 31 December and was then cancelled. One active visit remains against a target of ten. The saved state is revision 3. Review without saving again.
+
+## Prepare for OA0595
+
+Select BDM009, choose the week of 28 December 2026 and open the top recovery outlet in Trichy. Compare June and July, toggle units, read both historical visits and expand the score. Review the Mobile Specialist prompts. With the Phase 4 saved plan, verify the December 29 stop, open Beat Plan and inspect OA0361's cancellation. Avoid saving. Try OA0640 for missing billing, OA0101 for zero, OA0784 for no name, OA0400 for missing coordinates, OA0163 for ambiguity, OA0807 for no logged visit and OA0452 for multiple visits on one day.

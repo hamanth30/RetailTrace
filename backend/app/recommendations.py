@@ -6,10 +6,19 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 
 from .domain.priority import POLICY, Band, Category, Recommendation
+from .intelligence import Profile, profile
 from .params import DB, BCode, OCode, Paging
 from .priority_service import recommendations
 
 router = APIRouter(tags=["Historical recommendations"])
+
+
+@router.get("/outlets/{outlet_code}/intelligence")
+def intelligence(request: Request, outlet_code: OCode, db: DB) -> Profile:
+    result = profile(db, outlet_code, request.app.state.reference_date)
+    if result is None:
+        raise HTTPException(404, "Outlet unavailable")
+    return result
 
 
 class Summary(BaseModel):

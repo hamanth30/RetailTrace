@@ -65,3 +65,7 @@ The user confirmed supervisor approval for Phase 3 and separately authorized rea
 ## Phase 4
 
 Supervisor approval reported by the user. Use a full-week PUT and optimistic revision guard. The stored header implies confirmed state. Retain cancellation and rescheduling history. The one-stop-per-outlet constraint intentionally excludes same-week repeat visits until required. Selection source preserves entry path only. BDM display names are now included solely for local identity selection. No policy 3.0 change. Provisioning, developer writes and read access each require separate approval.
+
+## Phase 5 — Read-only outlet preparation
+
+Reuse the historical recommendation service over one town to preserve candidate and category ranks. Load the selected visit timeline in the same transaction. Keep the changing weekly plan in the shared React workspace to preserve draft changes. Version preparation separately from scoring and record no answers. One timeline response avoids pagination complexity at this dataset size. Reassess with longer histories.

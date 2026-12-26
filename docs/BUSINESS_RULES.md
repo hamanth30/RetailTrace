@@ -90,3 +90,7 @@ Scope to selected week and BDM. Freeze plan and eligible priority list at planni
 ## Implemented Phase 4 planning rules
 
 See BEAT_PLANNER.md. The selected week runs independently from the historical reference date. One explicit confirmation saves a full revision. One outlet per week, manual order, no required coordinates. Grouping uses normalized reporting town filters. Hold status checks and later visit outcomes are outside the current planner. Policy 3.0 remains unchanged. All six explicit current zeros with positive history are already within the 136 recovery cases. All four High recovery candidates are Mobile Specialists, a calibration concern for review.
+
+## Phase 5
+
+Use policy 3.0 unchanged. A missing month breaks the chart line. Zero remains observed. A zero baseline suppresses percentages. Recency and preparation use the July 31 historical anchor. A gap over 30 days adds a discussion cue without changing priority. [Five prompts per channel](CONVERSATION_PREPARATION.md) guide the conversation. Plans and historical logs remain separate.

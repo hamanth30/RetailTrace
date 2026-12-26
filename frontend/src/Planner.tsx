@@ -1,3 +1,4 @@
+import { OutletLink } from "./OutletLink";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowUp,
@@ -254,7 +255,9 @@ export function Planner({
                     <div className="row spread">
                       <h3>
                         {i >= 0 ? i + 1 + ". " : ""}
-                        {r?.outlet_name || s.outlet_code}
+                        <OutletLink code={s.outlet_code}>
+                          {r?.outlet_name || s.outlet_code}
+                        </OutletLink>
                       </h3>
                       {active(s) && (
                         <div className="row">

@@ -62,3 +62,7 @@ flowchart LR
 main.tsx mounts the router. App.tsx owns workspace state, navigation, current week, pending edits and plan reloads. directory.ts contains directory contracts. api.ts holds network handling, date arithmetic and payload conversion. Recommendations.tsx contains territory-wide filters, paged cards and details. Planner.tsx contains the draft editor, capacity display and modal confirmation. Switching BDM remounts the workspace. Query results are keyed to path and retry, and obsolete requests are aborted. Only rt.bdm is stored locally.
 
 The existing read routes still use the source tables. The planning package separates schemas, validation, repository, transaction coordination and routes. Only PUT writes. Keep the unauthenticated deployment on loopback. CORS and origin checks do not authenticate the caller. Server settings define today in IST and default capacity. No scheduler or background mutation.
+
+## Phase 5
+
+React Router in App.tsx matches /outlets/:outletCode. OutletLink carries week and origin. Profile.tsx loads Recharts on demand and composes the existing plan state with the profile GET. FastAPI recommendations.py calls intelligence.py for Pydantic assembly. priority_repository.py batches town evidence and the selected timeline. priority_service.calculate and domain/priority.py own scoring. domain/preparation.py owns the versioned questions. See [query details](OUTLET_INTELLIGENCE.md). No schema changes.
