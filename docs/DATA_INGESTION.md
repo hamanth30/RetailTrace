@@ -1,0 +1,7 @@
+# Import contract
+
+Use the commands in LOCAL_SETUP.md. The private originals in data/raw are the only inputs. scripts/snapshot.sha256 records the four Phase 1 digests. A mismatch requires review. Dictionary mapping covers all 30 headers. Dry run validates CSV structure, dates, decimal values, nullable fields, keys, relationships, counts and hashes without opening PostgreSQL. Blank fields become NULL. Nonblank labels retain original spaces. No missing months are generated.
+
+One transaction compares all rows by source key, inserts only absent keys in BDM, outlet, billing, visit order and compares every typed value again before commit. This includes the five demonstration outlets, manager, visit and both June and July OA0595 values. Existing differences or unexpected keys abort the batch. Invalid rows report table and line only. Header or file failures stop the batch. Run one importer at a time. Repeat should report 8,878 unchanged and zero inserts. Verify mode uses a read-only transaction and checks full equality plus SQL counts for billing coverage, six positive months and missing coordinates. No staging tables, derived input, deletes, updates, private reject exports or automatic startup writes.
+
+The audited snapshot contains 12 staff, 820 outlets, 2,142 outlet-months and 5,904 visits. The user approved the development Neon import. PostgreSQL counts and typed fields matched. Replay inserted zero rows. See PHASE_2.md for execution status.

@@ -1,0 +1,64 @@
+# RetailTrace architecture · Phase 3
+
+~~~mermaid
+flowchart LR
+  UI[React directory] --> API[FastAPI on loopback]
+  Client[OpenAPI client] --> API
+  API --> Routes[Recommendation routes]
+  Routes --> Service[Priority service]
+  Service --> Repo[Snapshot repository]
+  API --> Directory[Shared territory query]
+  Repo --> Directory
+  Directory --> DB[(Neon PostgreSQL 18.7)]
+  Repo --> DB
+  Service --> Domain[Pure Decimal calculations and ranking]
+  CSV[Four original CSVs] --> Import[Authorized Phase 2 importer]
+  Import --> DB
+  CSV --> Replay[Local calibration]
+  Replay --> Domain
+~~~
+
+The Vite development server runs at 127.0.0.1:5173 and Uvicorn at 127.0.0.1:8000. The React workspace now integrates recommendations and weekly planning. See the Phase 4 flow below. The optional Dockerfile bundles static assets with app/serve.py. Compose and clean startup remain unverified. No public deployment.
+
+## Request path
+
+- backend/app/main.py creates the app, sets CORS and sanitized errors and keeps the original routes. params.py shares identifier and paging validation. db.py owns settings, pooling and session cleanup.
+- directory.py exposes shared SQLAlchemy Core territory and conflicting-visitor expressions. schema_v1.py remains frozen for Alembic 0001.
+- recommendations.py validates filters, serializes Pydantic responses and handles unknown codes. priority_service.py groups periods and visit statistics and runs the calculator once per eligible outlet.
+- priority_repository.py opens a repeatable-read, read-only transaction. It checks BDM existence for lists, selects directory identities, retrieves billing in one batch and groups count, most recent date and 30-day frequency in PostgreSQL. The visit conflict predicate uses the same historical cutoff.
+- domain/priority.py owns input and output contracts, validated frozen policy, comparison, activity, explanations, normalization and ranking. It has no database, clock or network dependency. Pagination follows territory ranking and filters.
+- Detail computes ranks across the snapshot to preserve peer context. Four SELECTs per BDM request and three per detail plus one transaction setting were measured. The correlated conflict predicate is part of one SQL statement. Detail processes all 820 outlets, which is reasonable for this extract. Revisit scope and query plans if volume grows. Recommendation scores are calculated without persistence or external inference.
+
+~~~mermaid
+erDiagram
+  outlets ||--o{ monthly_billing : outlet_code
+  outlets ||--o{ historical_visits : outlet_code
+  bdms ||--o{ historical_visits : bdm_code
+~~~
+
+Outlet-month is a composite key and visit_id preserves repeats. No source-backed ownership relationship exists. No new business columns were added.
+
+## Boundaries
+
+The configured development target uses PostgreSQL 18.7 over client TLS. Local Compose still offers PostgreSQL 17. Browser code never receives credentials. Only expose loopback endpoints during development. No authentication exists. The BDM code is a filter. The local BDM selector includes staff display names. Responses omit owner, phone, coordinates and remarks. Live verification requires action-specific permission. CSV calibration and the service share the calculator, so matching outputs verify data retrieval and integration. Independent formula tests and baseline reconstruction provide additional checks.
+
+## Phase 4 flow
+
+~~~mermaid
+flowchart LR
+  App[App.tsx and demo identity] --> Client[api.ts queries]
+  App --> Recs[Recommendations.tsx]
+  App --> Planner[Planner.tsx in-memory draft]
+  Recs --> Client
+  Planner --> Confirm[Review dialog]
+  Confirm --> Client
+  Client --> Routes[FastAPI planning routes]
+  Routes --> Service[Transaction service]
+  Service --> Rules[Validation and transitions]
+  Service --> Repo[Plan repository]
+  Repo --> DB[(Neon PostgreSQL)]
+~~~
+
+main.tsx mounts the router. App.tsx owns workspace state, navigation, current week, pending edits and plan reloads. directory.ts contains directory contracts. api.ts holds network handling, date arithmetic and payload conversion. Recommendations.tsx contains territory-wide filters, paged cards and details. Planner.tsx contains the draft editor, capacity display and modal confirmation. Switching BDM remounts the workspace. Query results are keyed to path and retry, and obsolete requests are aborted. Only rt.bdm is stored locally.
+
+The existing read routes still use the source tables. The planning package separates schemas, validation, repository, transaction coordination and routes. Only PUT writes. Keep the unauthenticated deployment on loopback. CORS and origin checks do not authenticate the caller. Server settings define today in IST and default capacity. No scheduler or background mutation.

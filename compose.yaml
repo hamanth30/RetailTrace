@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      - DATABASE_URL
+  postgres:
+    profiles: ["local"]
+    image: postgres:17
+    environment:
+      POSTGRES_DB: retailtrace
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    ports: ["127.0.0.1:55432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

@@ -1,0 +1,167 @@
+import json
+import logging
+from contextlib import asynccontextmanager
+from datetime import date, time
+from decimal import Decimal
+from typing import Annotated
+
+from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from sqlalchemy import select
+
+from .db import Settings, engine_for
+from .directory import b, directory, o, staff, t, v
+from .domain.priority import Identity
+from .params import DB, BCode, OCode, Paging
+from .planning.routes import router as planner
+from .recommendations import router as priorities
+from .schema_v1 import billing, metadata
+
+
+class BDM(BaseModel):
+    bdm_code: str
+    territory: str
+    name: str
+
+
+Outlet = Identity
+
+
+class Bill(BaseModel):
+    month: date
+    units: int
+    value: Decimal
+
+
+class Visit(BaseModel):
+    visit_id: str
+    bdm_code: str
+    visit_date: date
+    check_in: time | None
+    duration_mins: int | None
+    purpose: str | None
+
+
+router = APIRouter()
+
+
+def one(db, stmt):
+    row = db.execute(stmt).mappings().first()
+    if row is None:
+        raise HTTPException(404, "Record unavailable")
+    return row
+
+
+@router.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@router.get("/ready")
+def ready(db: DB):
+    for table in metadata.sorted_tables:
+        db.execute(select(table).limit(0))
+    return {"status": "ready"}
+
+
+@router.get("/bdms")
+def managers(db: DB, page: Paging) -> list[BDM]:
+    return page.fetch(db, staff)
+
+
+@router.get("/bdms/{bdm_code}")
+def manager(bdm_code: BCode, db: DB) -> BDM:
+    return one(db, staff.where(b.bdm_code == bdm_code))
+
+
+@router.get("/bdms/{bdm_code}/outlets")
+def assigned(bdm_code: BCode, db: DB, page: Paging) -> list[Outlet]:
+    manager(bdm_code, db)
+    return page.fetch(db, directory.where(t.n == 1, t.candidate == bdm_code))
+
+
+@router.get("/outlets")
+def stores(
+    db: DB, page: Paging, town: Annotated[str | None, Query(max_length=80)] = None
+) -> list[Outlet]:
+    return page.fetch(
+        db, directory.where(o.reporting_town == town) if town else directory
+    )
+
+
+@router.get("/outlets/{outlet_code}")
+def store(outlet_code: OCode, db: DB) -> Outlet:
+    return one(db, directory.where(o.outlet_code == outlet_code))
+
+
+@router.get("/outlets/{outlet_code}/billing")
+def bills(outlet_code: OCode, db: DB, page: Paging) -> list[Bill]:
+    store(outlet_code, db)
+    return page.fetch(
+        db,
+        select(billing)
+        .where(billing.c.outlet_code == outlet_code)
+        .order_by(billing.c.month.desc()),
+    )
+
+
+@router.get("/outlets/{outlet_code}/visits")
+def history(outlet_code: OCode, db: DB, page: Paging) -> list[Visit]:
+    store(outlet_code, db)
+    return page.fetch(
+        db,
+        select(
+            v.visit_id, v.bdm_code, v.visit_date, v.check_in, v.duration_mins, v.purpose
+        )
+        .where(v.outlet_code == outlet_code)
+        .order_by(v.visit_date.desc(), v.visit_id.desc()),
+    )
+
+
+def create_app(settings: Settings):
+    @asynccontextmanager
+    async def lifespan(app):
+        app.state.engine = engine_for(settings) if settings.database_url else None
+        try:
+            yield
+        finally:
+            if app.state.engine is not None:
+                app.state.engine.dispose()
+
+    api = FastAPI(title="RetailTrace", lifespan=lifespan)
+
+    @api.exception_handler(RequestValidationError)
+    async def invalid(request, exc):
+        return JSONResponse({"detail": "Invalid request"}, 422)
+
+    @api.middleware("http")
+    async def log_request(request: Request, call_next):
+        try:
+            response = await call_next(request)
+        except Exception:  # noqa: BLE001 - sanitize at the process or HTTP boundary
+            response = JSONResponse({"detail": "Service unavailable"}, 503)
+        logging.getLogger("uvicorn.error").info(
+            json.dumps({"event": "request", "status": response.status_code})
+        )
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    api.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_methods=["GET", "PUT"],
+    )
+
+    api.state.settings = settings
+    api.include_router(planner, prefix=settings.api_prefix)
+    api.state.reference_date = settings.historical_reference_date
+    api.include_router(priorities, prefix=settings.api_prefix)
+    api.include_router(router, prefix=settings.api_prefix)
+    return api
+
+
+def factory():
+    return create_app(Settings())
