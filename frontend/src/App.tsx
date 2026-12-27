@@ -1,7 +1,13 @@
+import { FieldVisits, PlannerTabs } from "./FieldVisits";
+import { Activity, Followups, Start } from "./VisitLinks";
+import Guided from "./Guided";
 import { WeekContext } from "./OutletLink";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useMatch, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
+  ClipboardList,
+  History,
+  MapPin,
   ArrowRight,
   CalendarDays,
   ChevronLeft,
@@ -25,6 +31,7 @@ import {
   request,
   startOf,
   useData,
+  usePages,
   type BDM,
   type Config,
   type Plan,
@@ -37,8 +44,11 @@ import { Add, Capacity, Planner, Review } from "./Planner";
 const Profile = lazy(() => import("./Profile"));
 const links = [
   { to: "/", title: "Dashboard", icon: LayoutDashboard },
-  { to: "/beat", title: "Beat Plan", icon: CalendarDays },
+  { to: "/beat", title: "Outlet Visit Planner", icon: CalendarDays },
+  { to: "/field-visits", title: "Field Visits", icon: MapPin },
   { to: "/outlets", title: "Outlets", icon: Store },
+  { to: "/visit-history", title: "Visit History", icon: History },
+  { to: "/followups", title: "Follow-ups", icon: ClipboardList },
 ];
 function Brand() {
   return (
@@ -135,12 +145,21 @@ function Workspace({
   const profileCode = useMatch("/outlets/:outletCode")?.params.outletCode;
   const location = useLocation(),
     nav = useNavigate();
+  const visit = useMatch("/visits/:id")?.params.id;
+  const tasks = location.pathname === "/followups";
+  const field = ["/field-visits", "/visit-history", "/beat/saved"].includes(
+    location.pathname,
+  );
+  const special = profileCode || visit || tasks || field;
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname, location.search]);
   const code = bdm.bdm_code;
   const path = "/bdms/" + code + "/recommendations",
     planPath = "/bdms/" + code + "/beat-plans/" + week;
-  const summary = useData<Summary>(profileCode ? "" : path + "/summary");
-  const directory = useData<Rec[]>(profileCode ? "" : path + "?limit=100");
-  const saved = useData<Plan>(planPath);
+  const summary = useData<Summary>(special ? "" : path + "/summary");
+  const directory = usePages<Rec>(special ? "" : path);
+  const saved = useData<Plan>(field || tasks || visit ? "" : planPath);
   const [edited, set] = useState<Plan>(),
     [confirmed, persist] = useState<Plan>();
   const plan = edited || confirmed || (saved.data && draft(saved.data));
@@ -164,13 +183,16 @@ function Workspace({
   const discard = () =>
     !dirty || window.confirm("Discard unsaved changes to this week?");
   function switchWeek(v: string) {
-    if (v && v !== week && discard()) {
+    if (v === week) return true;
+    if (v && discard()) {
       set(undefined);
       persist(undefined);
       setWeek(v);
       notify("");
       fail("");
+      return true;
     }
+    return false;
   }
   function edit(p: Plan) {
     set(p);
@@ -202,7 +224,12 @@ function Workspace({
     }
   }
   const stats = summary.data;
-  const current = links.find((l) => l.to === location.pathname) || links[0];
+  const current =
+    links.find(
+      (l) =>
+        l.to ===
+        (location.pathname === "/beat/saved" ? "/beat" : location.pathname),
+    ) || links[0];
   const planner = current.to === "/beat",
     manual = current.to === "/outlets";
   const stops = plan?.items.filter(active) || [];
@@ -227,10 +254,30 @@ function Workspace({
         <small>WORKSPACE</small>
         <nav>
           {links.map(({ to, title, icon: Icon }) => (
-            <NavLink key={to} to={to}>
+            <NavLink
+              key={to}
+              to={to}
+              aria-label={title}
+              className={({ isActive }) =>
+                isActive || (visit && to === "/field-visits") ? "active" : ""
+              }
+            >
               <Icon />
-              {title}
-              {to === "/beat" && plan && <em>{stops.length}</em>}
+              <span className="nav-full">{title}</span>
+              <span className="nav-short">
+                {
+                  (
+                    {
+                      "/": "Home",
+                      "/beat": "Planner",
+                      "/field-visits": "Field Visits",
+                      "/outlets": "Outlets",
+                      "/visit-history": "History",
+                      "/followups": "Follow-ups",
+                    } as Record<string, string>
+                  )[to]
+                }
+              </span>
             </NavLink>
           ))}
         </nav>
@@ -242,7 +289,15 @@ function Workspace({
       </aside>
       <header>
         <Brand />
-        <b>{profileCode ? "Outlet profile" : current.title}</b>
+        <b>
+          {visit
+            ? "Guided visit"
+            : tasks
+              ? "Follow-ups"
+              : profileCode
+                ? "Outlet profile"
+                : current.title}
+        </b>
         <label className="identity">
           <Users />
           Demo BDM
@@ -250,7 +305,12 @@ function Workspace({
             aria-label="Switch demo BDM"
             value={code}
             onChange={(e) => {
-              if (discard()) choose(e.target.value);
+              if (
+                (!visit ||
+                  confirm("Switch BDM? Unsaved visit changes will be lost.")) &&
+                discard()
+              )
+                choose(e.target.value);
             }}
           >
             {staff.map((b) => (
@@ -263,7 +323,44 @@ function Workspace({
       </header>
       <main className="content">
         <WeekContext.Provider value={week}>
-          {profileCode ? (
+          {field ? (
+            <FieldVisits
+              key={location.pathname}
+              bdm={bdm}
+              today={config.today}
+              edit={(w) => {
+                if (switchWeek(w)) {
+                  if (!dirty) {
+                    persist(undefined);
+                    saved.retry();
+                  }
+                  nav("/beat?week=" + w);
+                }
+              }}
+            />
+          ) : tasks ? (
+            <Followups bdm={code} />
+          ) : visit ? (
+            /^OA[0-9]{4}$/.test(visit) ? (
+              <Start
+                key={visit}
+                outlet={visit}
+                bdm={code}
+                today={config.today}
+                dirty={dirty}
+              />
+            ) : (
+              <Guided
+                key={visit}
+                id={encodeURIComponent(visit)}
+                bdm={code}
+                refresh={() => {
+                  persist(undefined);
+                  saved.retry();
+                }}
+              />
+            )
+          ) : profileCode ? (
             <Suspense fallback={<p role="status">Loading profile...</p>}>
               <Profile
                 key={profileCode}
@@ -285,7 +382,7 @@ function Workspace({
                   </div>
                   <h1>
                     {planner
-                      ? "Weekly beat plan"
+                      ? "Weekly Visit Plan"
                       : manual
                         ? "Browse outlets"
                         : bdm.territory + " overview"}
@@ -322,6 +419,7 @@ function Workspace({
                   </div>
                 </div>
               </div>
+              {planner ? <PlannerTabs /> : <Activity bdm={code} />}
               {stats && (
                 <div className="context">
                   Historical insights · {label(stats.reference_date, true)} ·
@@ -391,7 +489,7 @@ function Workspace({
                       <button onClick={() => nav("/beat")}>
                         <CalendarDays />
                         <span>
-                          {dirty ? "Draft visits" : "Planned visits"}
+                          {dirty ? "Draft visits" : "Scheduled Visits"}
                           <strong>
                             {plan ? stops.length + " / " + plan.capacity : "—"}
                           </strong>
@@ -429,7 +527,7 @@ function Workspace({
                       {plan && !planner && (
                         <section className="panel preview">
                           <div className="row spread">
-                            <h2>This beat</h2>
+                            <h2>Weekly Visit Plan</h2>
                             <span className="pill">
                               {dirty
                                 ? "Draft"
@@ -463,8 +561,8 @@ function Workspace({
                             onClick={() => nav("/beat")}
                           >
                             {plan.revision || dirty
-                              ? "Open beat plan"
-                              : "Build weekly beat"}
+                              ? "Open Weekly Visit Plan"
+                              : "Create Visit Plan"}
                             <ArrowRight />
                           </button>
                         </section>

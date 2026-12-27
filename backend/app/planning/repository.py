@@ -1,6 +1,9 @@
-from sqlalchemy import func, select
+from collections import defaultdict
+
+from sqlalchemy import and_, func, select
 
 from ..directory import b, directory_query, t
+from ..visits.schema import s, sessions
 from .models import Plan, SavedStop
 from .rules import Conflict
 from .schema import items, plans
@@ -18,13 +21,49 @@ def read(db, code, week, capacity):
     )
     if not header:
         return Plan(bdm_code=code, week=week, capacity=capacity, revision=0, items=[])
+    return hydrate(db, code, [header])[0]
+
+
+def hydrate(db, code, headers):
+    if not headers:
+        return []
+    grouped = defaultdict(list)
+    weeks = [h["week"] for h in headers]
     rows = db.execute(
-        select(items).where(scope(items, code, week)).order_by(items.c.position)
+        select(items, s.demo)
+        .outerjoin(
+            sessions,
+            and_(
+                s.bdm_code == items.c.bdm_code,
+                s.week == items.c.week,
+                s.outlet_code == items.c.outlet_code,
+                s.status == "completed",
+            ),
+        )
+        .where(items.c.bdm_code == code, items.c.week.in_(weeks))
+        .order_by(items.c.week.desc(), items.c.position)
     ).mappings()
-    return Plan(
-        **header,
-        items=[SavedStop(**{k: r[k] for k in SavedStop.model_fields}) for r in rows],
+    for r in rows:
+        grouped[r["week"]].append(
+            SavedStop(
+                **{k: r[k] for k in SavedStop.model_fields if k != "completion"},
+                completion=None
+                if r["demo"] is None
+                else "demo"
+                if r["demo"]
+                else "field",
+            )
+        )
+    return [Plan(**h, items=grouped[h["week"]]) for h in headers]
+
+
+def saved_weeks(db, code, page):
+    if db.scalar(select(b.bdm_code).where(b.bdm_code == code)) is None:
+        raise LookupError
+    headers = page.fetch(
+        db, select(plans).where(plans.c.bdm_code == code).order_by(plans.c.week.desc())
     )
+    return hydrate(db, code, headers)
 
 
 def eligible(db, code, day):
@@ -50,7 +89,7 @@ def store(db, old, plan):
         raise Conflict("This plan changed. Reload before editing.")
     existing = {r.outlet_code for r in old.items}
     for index, stop in enumerate(plan.items, 1):
-        values = stop.model_dump(exclude={"outlet_code"})
+        values = stop.model_dump(exclude={"outlet_code", "completion"})
         if stop.outlet_code in existing:
             stmt = items.update().where(
                 scope(items, code, week), items.c.outlet_code == stop.outlet_code

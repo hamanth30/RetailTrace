@@ -1,0 +1,280 @@
+.nav-short {
+  display: none;
+}
+aside {
+  overflow-y: auto;
+}
+.shell nav a svg {
+  flex: none;
+}
+.shell nav a {
+  line-height: 1.3;
+}
+@media (max-width: 999px) {
+  .shell nav {
+    gap: 0;
+    padding-inline: 2px;
+    align-items: stretch;
+  }
+  .shell nav a {
+    font-size: clamp(10px, 2.7vw, 12px);
+    padding: 6px 0;
+    justify-content: center;
+    white-space: nowrap;
+    min-height: 50px;
+  }
+  .nav-short {
+    display: inline;
+  }
+  .nav-full {
+    display: none;
+  }
+  .shell nav a[href="/field-visits"] svg {
+    color: #0f766e;
+    stroke-width: 2.6;
+  }
+}
+@media (min-width: 1000px) {
+  .shell nav a {
+    gap: 8px;
+    font-size: 13px;
+    padding: 13px 8px;
+  }
+}
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.field .stack {
+  gap: 10px;
+}
+.field h1,
+.field h2,
+.field h3,
+.field p {
+  margin: 0;
+}
+.field h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.field .wrap,
+.field-actions {
+  flex-wrap: wrap;
+}
+.field a,
+.switcher a,
+.guided .slot-choice {
+  font-weight: 600;
+  color: var(--teal);
+  font-size: 13px;
+}
+.field a.primary,
+.field a.field-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: white;
+  background: var(--teal);
+}
+.field a.field-button {
+  color: var(--teal);
+  background: var(--light);
+}
+.switcher {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #e6edf2;
+  border-radius: 12px;
+}
+.switcher a {
+  flex: 1;
+  text-align: center;
+  display: grid;
+  place-items: center;
+  line-height: 1.25;
+  color: #475569;
+  min-height: 44px;
+  padding: 5px 8px;
+  border-radius: 9px;
+}
+.switcher a[aria-current="page"] {
+  background: white;
+  box-shadow: 0 2px 5px #15293918;
+  color: #0f766e;
+}
+.field-counts,
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.field-counts > div,
+.numbers > div {
+  padding: 12px;
+  background: #f1f5f9;
+  border-radius: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.field-counts > div {
+  background: white;
+  border: 1px solid var(--line);
+}
+.field-counts svg {
+  color: var(--teal);
+  margin-bottom: 6px;
+}
+.field-counts b,
+.numbers b {
+  display: block;
+  font-size: 22px;
+  color: var(--ink);
+}
+.field-counts span {
+  display: block;
+}
+.field .categories {
+  gap: 6px;
+}
+.categories button {
+  font-size: 12px;
+  flex: 1;
+  padding-inline: 6px;
+}
+.categories button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+.field .search {
+  flex: 1;
+}
+.field-grid,
+.bars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.field .panel {
+  padding: 16px;
+}
+.field .panel h3 {
+  font-size: 18px;
+}
+.field .priority-card {
+  font-size: 13px;
+  grid-template-rows: auto auto auto auto auto auto 1fr auto;
+}
+.field .signals {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  color: #475569;
+  font-size: 12px;
+  border-block: 1px solid var(--line);
+  padding: 9px 0;
+}
+.field .signals b {
+  display: block;
+  color: var(--ink);
+}
+.field .focus {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--light);
+  color: #115e59;
+}
+.field-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.field .field-actions a {
+  font-size: 12px;
+}
+.field .field-actions .primary {
+  padding-inline: 10px;
+}
+.bars progress {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+  accent-color: var(--teal);
+}
+.bars label:last-child progress {
+  accent-color: #334155;
+}
+.guided .slot-choice {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: center;
+  gap: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+.slot-choice small {
+  grid-column: 2;
+}
+.guided .slot-choice input {
+  min-height: 20px;
+  margin: 0;
+  accent-color: var(--teal);
+}
+.slot-choice:has(:checked) {
+  background: var(--light);
+}
+@media (min-width: 720px) {
+  .field .panel {
+    padding: 20px;
+  }
+  .field-counts > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    padding: 14px 18px;
+  }
+  .field-counts svg {
+    margin: 0;
+  }
+  .field-counts b {
+    margin-left: auto;
+  }
+  .numbers {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .field-grid,
+  .bars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .field .categories {
+    justify-self: start;
+  }
+  .categories button {
+    flex: none;
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 410px) {
+  .field-actions a.primary {
+    width: 100%;
+    order: -1;
+  }
+  .field-actions {
+    justify-content: center;
+  }
+  .field .field-actions a:not(.primary) {
+    padding: 6px;
+  }
+}

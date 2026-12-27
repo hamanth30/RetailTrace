@@ -1,4 +1,6 @@
-import { OutletLink } from "./OutletLink";
+import { Link } from "react-router-dom";
+import { useContext } from "react";
+import { WeekContext, OutletLink } from "./OutletLink";
 import { useState } from "react";
 import {
   ChevronDown,
@@ -91,6 +93,7 @@ function Card({
   manual: boolean;
 }) {
   const [open, toggle] = useState(false);
+  const week = useContext(WeekContext);
   const pct = r.billing.percent;
   return (
     <article className="card">
@@ -139,6 +142,14 @@ function Card({
           <p>{r.focus}</p>
         </>
       )}
+      {manual && (
+        <Link
+          className="link"
+          to={"/visits/" + r.outlet_code + "?week=" + week}
+        >
+          Start or resume visit
+        </Link>
+      )}
       {open && <Explanation code={r.outlet_code} />}
       <footer className="row spread">
         <button
@@ -157,7 +168,7 @@ function Card({
           ) : (
             <>
               <Plus />
-              Add to beat
+              Schedule Visit
             </>
           )}
         </button>

@@ -19,6 +19,7 @@ from .params import DB, BCode, OCode, Paging
 from .planning.routes import router as planner
 from .recommendations import router as priorities
 from .schema_v1 import billing, metadata
+from .visits.routes import router as guided
 
 
 class BDM(BaseModel):
@@ -140,6 +141,26 @@ def create_app(settings: Settings):
     @api.middleware("http")
     async def log_request(request: Request, call_next):
         try:
+            if request.method in ("POST", "PUT", "PATCH"):
+                origin = request.headers.get("origin")
+                if (
+                    origin
+                    and origin not in settings.cors_origins
+                    and origin != str(request.base_url).rstrip("/")
+                ):
+                    return JSONResponse({"detail": "Origin not allowed"}, 403)
+                if request.method != "PUT" or "/visits/" in request.url.path:
+                    if (
+                        request.headers.get("content-type", "").split(";")[0]
+                        != "application/json"
+                    ):
+                        return JSONResponse({"detail": "JSON required"}, 415)
+                    if (
+                        "content-length" not in request.headers
+                        or int(request.headers["content-length"]) > 65536
+                        or "transfer-encoding" in request.headers
+                    ):
+                        return JSONResponse({"detail": "Send up to 64 KiB"}, 413)
             response = await call_next(request)
         except Exception:  # noqa: BLE001 - sanitize at the process or HTTP boundary
             response = JSONResponse({"detail": "Service unavailable"}, 503)
@@ -152,10 +173,12 @@ def create_app(settings: Settings):
     api.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
-        allow_methods=["GET", "PUT"],
+        allow_methods=["GET", "PUT", "POST", "PATCH"],
+        allow_headers=["Content-Type"],
     )
 
     api.state.settings = settings
+    api.include_router(guided, prefix=settings.api_prefix)
     api.include_router(planner, prefix=settings.api_prefix)
     api.state.reference_date = settings.historical_reference_date
     api.include_router(priorities, prefix=settings.api_prefix)

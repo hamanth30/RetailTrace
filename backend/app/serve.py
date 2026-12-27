@@ -8,6 +8,11 @@ from .main import factory
 app = factory()
 
 
+@app.get("/visits/{key}", include_in_schema=False)
+@app.get("/field-visits", include_in_schema=False)
+@app.get("/visit-history", include_in_schema=False)
+@app.get("/beat/saved", include_in_schema=False)
+@app.get("/followups", include_in_schema=False)
 @app.get("/beat", include_in_schema=False)
 @app.get("/outlets/{outlet_code}", include_in_schema=False)
 @app.get("/outlets", include_in_schema=False)

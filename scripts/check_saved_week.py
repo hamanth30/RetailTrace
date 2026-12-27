@@ -47,7 +47,7 @@ def main():
                 page.get_by_text("Saved", exact=True).wait_for()
                 card = page.locator(".card").filter(has_text="OA0595")
                 expect(card.get_by_role("button", name="In plan")).to_be_disabled()
-                page.get_by_role("link", name="Beat Plan").click()
+                page.get_by_role("link", name="Outlet Visit Planner").click()
                 page.get_by_text("Cancelled", exact=True).wait_for()
                 expect(page.locator(".day article")).to_have_count(2)
                 expect(page.locator(".capacity")).to_contain_text("1 / 10")

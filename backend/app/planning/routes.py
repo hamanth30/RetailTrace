@@ -2,10 +2,12 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Request
+from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from ..params import DB, BCode
+from ..params import DB, BCode, Paging
 from .models import Plan, Save
+from .repository import saved_weeks
 from .rules import Conflict, RuleError
 from .service import execute
 
@@ -38,6 +40,18 @@ def config(request: Request):
         "week_start": settings.week_start,
         "capacity": settings.weekly_capacity,
     }
+
+
+@router.get("/bdms/{bdm_code}/beat-plans")
+def list_plans(db: DB, bdm_code: BCode, page: Paging) -> list[Plan]:
+    try:
+        with db.begin():
+            db.execute(
+                text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            )
+            return saved_weeks(db, bdm_code, page)
+    except LookupError:
+        raise HTTPException(404, "BDM unavailable") from None
 
 
 @router.get(path)

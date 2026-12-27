@@ -28,6 +28,7 @@ class Save(BaseModel):
 
 
 class SavedStop(Stop):
+    completion: Literal["field", "demo"] | None = None
     status: Literal["planned", "rescheduled", "cancelled"]
     history: list[dict[str, str]]
 

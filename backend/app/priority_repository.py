@@ -6,8 +6,13 @@ from .directory import b, directory_query, o, t, v
 from .schema_v1 import billing
 
 
-def snapshot(db, day, code=None, *, outlet=None):
-    db.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
+def snapshot(db, day, code=None, *, outlet=None, writable=False):
+    db.execute(
+        text(
+            "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"
+            + ("" if writable else ", READ ONLY")
+        )
+    )
     query = directory_query(day)
     if outlet is not None:
         # All candidates for a BDM share its unique reporting town.

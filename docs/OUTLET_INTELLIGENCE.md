@@ -18,3 +18,7 @@ Visit ID preserves separate calls on one date. Sort by descending date, descendi
 The API omits phone, owner and precise coordinates. Location availability requires both coordinates. Historical remarks are returned to the internal client and collapsed by default. Keep access local and mask free text and names in captures. Authentication and authorization require separate work before publication.
 
 The BDM, category, draft and selected week survive in-app navigation. Directory filters and page reset on remount. Reloading does not persist edits. A failed profile can be retried independently of a failed plan.
+
+## Guided visits
+
+The profile now links eligible outlets to the guided visit flow. App visits lists this BDM's active and completed sessions separately from imported timeline records. Follow a completed record for evidence including optional landmark and shop details, responses and follow-ups. Historical policy 3.0 remains unchanged.

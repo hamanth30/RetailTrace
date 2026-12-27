@@ -14,6 +14,24 @@ from sqlalchemy.orm import Session
 class Settings(BaseSettings):
     model_config = ConfigDict(hide_input_in_errors=True, extra="ignore")
     database_url: SecretStr | None = None
+    visit_radius: float = Field(50, gt=0, le=5000)
+    visit_accuracy: float = Field(30, gt=0, le=5000)
+    outlet_tokens: dict[str, SecretStr] = Field(default_factory=dict)
+
+    @field_validator("outlet_tokens")
+    @classmethod
+    def distinct(cls, values):
+        import re
+
+        codes = [v.get_secret_value() for v in values.values()]
+        if len(set(codes)) != len(codes) or any(
+            not re.fullmatch(r"[A-Za-z0-9-]{16,100}", v)
+            or v.upper().startswith("DEMO-")
+            for v in codes
+        ):
+            raise ValueError("Use distinct field credentials")
+        return values
+
     app_env: Literal["development", "test", "production"] = "development"
     api_prefix: str = Field("/api/v1", pattern=r"^(/[a-zA-Z0-9_-]+)+$")
     cors_origins: list[str] = ["http://127.0.0.1:5173", "http://localhost:5173"]

@@ -94,3 +94,7 @@ See BEAT_PLANNER.md. The selected week runs independently from the historical re
 ## Phase 5
 
 Use policy 3.0 unchanged. A missing month breaks the chart line. Zero remains observed. A zero baseline suppresses percentages. Recency and preparation use the July 31 historical anchor. A gap over 30 days adds a discussion cue without changing priority. [Five prompts per channel](CONVERSATION_PREPARATION.md) guide the conversation. Plans and historical logs remain separate.
+
+## Phase 6
+
+A visit represents a BDM report. Completion requires explicit discussion outcomes and a reason for incomplete or conflicting evidence. Location, identity and landmark statements are distinct. Demonstrations stay labelled at every stage. See [evidence classification](VISIT_VERIFICATION.md) and [follow-up rules](FOLLOWUPS.md).

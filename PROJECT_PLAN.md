@@ -21,7 +21,7 @@ TASK.md §4 estimates eight hours. The user allows more time for reliability and
 - [x] Review assignment conflicts, missing months, adjacent outlets, temporal assumptions, checklists and evidence limitations in docs/BUSINESS_RULES.md.
 - [x] Conceptual PostgreSQL model and two scenarios in docs/DATABASE_DESIGN.md and docs/DEMO_SCENARIOS.md.
 - [x] Five tests passed including snapshot and scoring verification. Reproduction commands in AI-USAGE.md.
-- [x] Phase 2 accepted by supervisor per user. Phase 3 authorized and implemented. See docs/PHASE_3.md. Original email remains outstanding. Supervisor approved Phase 4 per the user. User reports Phase 4 approved for progression. Phase 5 profile and preparation implemented and verified read-only on Neon. All 84 tests and five browser widths passed. See docs/PHASE_5.md for verification status. Stop before Phase 6 for supervisor review.
+- [x] Phase 2 accepted by supervisor per user. Phase 3 authorized and implemented. See docs/PHASE_3.md. Original email remains outstanding. Supervisor approved Phase 4 per the user. User reports Phase 4 approved for progression. Phase 5 profile and preparation implemented and verified read-only on Neon. All 84 tests and five browser widths passed. See docs/PHASE_5.md for verification status. User reports Phase 5 approved for progression. Phase 6 guided visits, location details, evidence, answers and follow-ups implemented. Neon migration 0003, 118 tests and one linked demo verified. See docs/PHASE_6.md for approval and verification status. Stop before Phase 7 for supervisor review.
 
 ## Phase 0 progress
 
@@ -56,4 +56,7 @@ The first column describes TASK.md. The implementation choices and tests in the 
 - [ ] One clarification round is permitted at fde@agentmail.to. Consolidate questions before requesting authorization to send.
 - [ ] Submit to fde@agentmail.to by 29 December 2026, 6:30 PM IST after authorization. Confirm details against original email first.
 
-
+### Phase 6 navigation and schedule review
+- Field Visits now opens on category-specific priorities. Scheduled and active work, outlet intelligence, guided sessions, visit history and follow-ups share the selected BDM.
+- Outlet Visit Planner separates drafting from persisted weekly schedules. Keep the existing confirmation and revision safeguards.
+- See [Phase 6 results](docs/PHASE_6.md) for verification and limitations. Management Overview remains deferred. The original assessment email still needs independent review before submission.

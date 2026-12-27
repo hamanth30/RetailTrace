@@ -20,11 +20,13 @@ export function OutletLink({
       to={"/outlets/" + code + "?week=" + week}
       state={{
         from:
-          pathname === "/beat"
-            ? "Beat Plan"
-            : pathname === "/outlets"
-              ? "Outlets"
-              : "Dashboard",
+          pathname === "/field-visits"
+            ? "Field Visits"
+            : pathname === "/beat"
+              ? "Outlet Visit Planner"
+              : pathname === "/outlets"
+                ? "Outlets"
+                : "Dashboard",
       }}
       aria-label={"Open outlet " + code}
     >

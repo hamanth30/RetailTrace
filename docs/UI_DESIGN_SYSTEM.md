@@ -11,3 +11,11 @@ Use masked screenshots for review. Do not distribute real names or free-text not
 ## Outlet profile
 
 Prioritize the outlet code, label, category rank, dated snapshot and discussion focus. Keep detailed scoring, exact monthly figures, remarks and data gaps behind keyboard-operable disclosures. Pair the amount or units line with month labels and explicit Zero and N/A states. Stack sections on narrow screens and pair billing with questions from 950px. Show the selected week's draft or saved status independently.
+
+## Phase 6 navigation
+
+The six destinations are Dashboard, Outlet Visit Planner, Field Visits, Outlets, Visit History and Follow-ups. The mobile bar shortens some visible labels while retaining the full accessible names. Field Visits is always directly accessible. The same guided screen handles planner, directory, profile and field entry.
+
+Field Visits opens Priority Outlets. Select a queue, search by name or code, or filter by town, type, assignment, priority and schedule. Start New Visit searches both queues with separate headings. The server assigns ranks before filtering. The six-card pages preserve that order. Scheduled Visits separates today, upcoming, overdue, completed and cancelled dates. Active Visits shows saved evidence and response progress. Visit History lists the selected BDM's app sessions. Imported visits remain in the outlet profile.
+
+Use Create Visit Plan to work on a draft and Saved Visit Plans to inspect persisted schedules. Open the week to inspect individual dates, changes and linked summaries. Edit Schedule reuses the existing review and confirmation workflow.

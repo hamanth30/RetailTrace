@@ -28,7 +28,8 @@ export type Summary = {
   categories: Record<Rec["category"], { High: number }>;
 };
 export type Stop = {
-  history?: { action: string; from: string; to: string }[];
+  completion?: "demo" | "field" | null;
+  history?: { reason?: string; action: string; from: string; to: string }[];
   outlet_code: string;
   day: string;
   source: string;
@@ -39,6 +40,7 @@ export type Stop = {
   original?: string;
 };
 export type Plan = {
+  updated_at?: string;
   week: string;
   revision: number;
   capacity: number;
@@ -73,16 +75,33 @@ export async function request<T>(
     );
   return res.json();
 }
-export function useData<T>(path: string, version = 0) {
+async function readPages<T>(path: string, signal: AbortSignal): Promise<T[]> {
+  const all: T[] = [];
+  for (;;) {
+    const rows = await request<T[]>(
+      path + "?limit=100&offset=" + all.length,
+      signal,
+    );
+    all.push(...rows);
+    if (rows.length < 100) return all;
+  }
+}
+export function usePages<T>(path: string) {
+  return useData<T[]>(path, 0, true);
+}
+export function useData<T>(path: string, version = 0, paged = false) {
   const [retry, setRetry] = useState(0);
-  const key = JSON.stringify([path, version, retry]);
+  const key = JSON.stringify([path, version, retry, paged]);
   const [state, set] = useState<{ key: string; error?: string; data?: T }>();
   useEffect(() => {
     if (!path) return;
     const controller = new AbortController();
     let alive = true;
     const timer = setTimeout(() => controller.abort(), 20000);
-    request<T>(path, controller.signal)
+    (paged
+      ? (readPages(path, controller.signal) as Promise<T>)
+      : request<T>(path, controller.signal)
+    )
       .then((data) => {
         if (alive) set({ key, data });
       })
@@ -102,7 +121,7 @@ export function useData<T>(path: string, version = 0) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [key, path]);
+  }, [key, path, paged]);
   return {
     ...(state?.key === key ? state : {}),
     retry: () => setRetry((n) => n + 1),

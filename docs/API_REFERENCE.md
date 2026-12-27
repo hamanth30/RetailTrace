@@ -63,3 +63,36 @@ Selected fields for OA0595 from the original CSV calculation
 ```
 
 Week and BDM belong to the existing `GET /api/v1/bdms/{bdm_code}/beat-plans/{week}`. The profile reuses this state and sends no PUT.
+
+## Phase 6 · Guided visits
+
+Use JSON under /api/v1. New write requests require application/json and a Content-Length up to 65,536 bytes. The demo selector does not authenticate a caller. Keep the service local.
+
+| Method and path | Contract |
+|---|---|
+| POST /visits | bdm_code, outlet_code, demo boolean, optional week and acknowledge. Returns 201 and the versioned session |
+| GET /visits/{key}?bdm_code=BDM009 | UUID lookup including evidence summary, landmark details, answers and follow-ups. Raw latitude and longitude are withheld |
+| PUT /visits/{key} | Full draft, bdm_code, revision and action save, complete or abandon. Optional location, code, landmark_text and location_description. Returns updated session |
+| GET /bdms/{bdm_code}/visits | Optional outlet query. Newest first, then UUID |
+| GET /bdms/{bdm_code}/followups | Tasks ordered by due date, creation time and ID |
+| PATCH /followups/{key} | bdm_code and status completed or cancelled. Returns status |
+
+Example draft request for a demonstration. Fields omitted from the full draft or the two landmark values are cleared. Omitted location or code preserves existing evidence.
+
+```json
+{"bdm_code":"BDM009","revision":1,"action":"save","location":{"outcome":"simulated"},"landmark_text":"Demo landmark","location_description":"Demo entrance","draft":{"answers":{"performance":{"outcome":"Not discussed","notes":"Demo only"}},"tasks":[],"reason":""}}
+```
+
+Selected response fields after that save
+
+```json
+{"status":"active","revision":2,"demo":true,"classification":"Demonstration incomplete","landmark_text":"Demo landmark","location_description":"Demo entrance"}
+```
+
+Field location requires outcome device, latitude, longitude, positive accuracy in metres and timezone-aware captured_at. Error outcomes denied, unavailable, timeout, unsupported and insecure omit coordinates. Only demonstration accepts simulated. Complete requires all five question IDs and any necessary reason. Save evidence before completion. See [limits and formulas](VISIT_VERIFICATION.md).
+
+The plan GET adds nullable completion (demo or field). Errors include 403 for a rejected origin, 404 for absent or out-of-scope resources, 409 for concurrent state changes, 413 for unsupported size, 415 for unsupported content type, 422 for invalid data and 503 for unavailable storage.
+
+## Saved schedule collection
+
+GET /api/v1/bdms/{bdm_code}/beat-plans accepts limit (1–100, default 25) and offset (default 0). The response is a newest-first array of the existing Plan shape. Unsaved weeks never appear. An empty page returns an empty array. Invalid pagination returns 422 and an unknown BDM returns 404. The read-only repeatable-read transaction checks the manager, pages persisted headers and fetches the corresponding ordered items and completion flags in one batched join. An empty page skips the join. Single-week GET and confirmed PUT remain unchanged.

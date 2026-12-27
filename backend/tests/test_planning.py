@@ -166,3 +166,29 @@ def test_routes(monkeypatch):
 
         monkeypatch.setattr(service.repo, "read", missing)
         assert client.get(PATH.replace(CODE, "BDM999")).status_code == 404
+
+
+def test_saved_collection(monkeypatch):
+    from backend.app.planning import routes
+
+    app = create_app(Settings(database_url=None))
+    db = MagicMock()
+    app.dependency_overrides[session] = lambda: db
+    with TestClient(app) as client:
+        path = ROOT.rstrip("/")
+        assert client.get(path + "?limit=101").status_code == 422
+        assert client.get(path + "?offset=-1").status_code == 422
+        db.scalar.return_value = None
+        assert client.get(path).status_code == 404
+        monkeypatch.setattr(routes, "saved_weeks", lambda db, code, page: [])
+        assert client.get(path).json() == []
+        assert "READ ONLY" in str(db.execute.call_args.args[0])
+
+
+def test_batch_saved_headers():
+    db = MagicMock()
+    header = {"bdm_code": CODE, "week": WEEK, "revision": 4, "capacity": 10}
+    result = service.repo.hydrate(db, CODE, [header])
+    assert len(result) == 1 and db.execute.call_count == 1
+    db.reset_mock()
+    assert service.repo.hydrate(db, CODE, []) == [] and not db.execute.called

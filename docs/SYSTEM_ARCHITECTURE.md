@@ -66,3 +66,11 @@ The existing read routes still use the source tables. The planning package separ
 ## Phase 5
 
 React Router in App.tsx matches /outlets/:outletCode. OutletLink carries week and origin. Profile.tsx loads Recharts on demand and composes the existing plan state with the profile GET. FastAPI recommendations.py calls intelligence.py for Pydantic assembly. priority_repository.py batches town evidence and the selected timeline. priority_service.calculate and domain/priority.py own scoring. domain/preparation.py owns the versioned questions. See [query details](OUTLET_INTELLIGENCE.md). No schema changes.
+
+## Phase 6
+
+App.tsx routes /visits/{outletCode}, /visits/{uuid} and /followups to VisitLinks.tsx and Guided.tsx. visitApi.ts handles single-shot geolocation and JSON submissions. FastAPI registers visits/routes.py, with input models, application service, pure evidence rules, SQLAlchemy repository and frozen schema under backend/app/visits. The service reuses the existing candidate snapshot and Phase 5 preparation definitions. Plan reads join only completed sessions. See [guided visits](GUIDED_VISITS.md).
+
+## Field Visits workspace
+
+FieldVisits.tsx composes existing recommendation, plan and application history types. schedule.ts handles date grouping and denominators. The client reads successive API pages to cover the selected territory and all persisted weeks before filtering, then displays six priority cards or saved weeks at a time. This suits the current territory sizes. For large archives, move filters and summary aggregation to the server. Active evidence progress needs a single detail request because only one session may be active. VisitLinks.tsx delegates all submissions to the existing session endpoints. No schema or policy changes.

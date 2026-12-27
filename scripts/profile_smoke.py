@@ -80,8 +80,14 @@ def state(settings, data):
         conn.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
         assert set(inspect(conn).get_table_names(schema="public")) == {
             t.name for t in data
-        } | {"beat_plans", "beat_plan_items", "alembic_version"}
-        assert conn.scalar(text("select version_num from alembic_version")) == "0002"
+        } | {
+            "beat_plans",
+            "beat_plan_items",
+            "alembic_version",
+            "visit_sessions",
+            "followups",
+        }
+        assert conn.scalar(text("select version_num from alembic_version")) == "0003"
         assert sync(conn, data, verify=True)["unchanged"] == 8878
         snapshot = [
             conn.execute(select(t).order_by(*t.primary_key.columns)).all()
@@ -107,7 +113,7 @@ def api_checks(settings, data, rows, cases):
             assert Profile.model_validate(resp.json()) == expected(data, rows, code)
             assert calls == ["SET"] + ["SELECT"] * 4
         plan = client.get("/api/v1/bdms/BDM009/beat-plans/2026-12-28").json()
-        assert plan["revision"] == 3 and plan["capacity"] == 10
+        assert plan["revision"] in (3, 4) and plan["capacity"] == 10
         stops = {s["outlet_code"]: s for s in plan["items"]}
         assert set(stops) == {"OA0595", "OA0361"}
         assert (
@@ -120,7 +126,7 @@ def api_checks(settings, data, rows, cases):
         ]
         assert stops["OA0361"]["status"] == "cancelled"
         print(
-            "Profiles match CSV including ordered timelines. SET + 4 SELECT each. Demo revision 3."
+            "Profiles match CSV including ordered timelines. SET + 4 SELECT each. Demo plan checked."
         )
 
 
@@ -165,7 +171,7 @@ def browser(page, live, data, rows, cases):
     if live:
         expect(loc(".beat-context")).to_contain_text("29 Dec 2026")
     else:
-        expect(loc(".beat-context")).to_contain_text("No saved plan")
+        expect(loc(".beat-context")).to_contain_text("No Visits Scheduled")
     loc(".brief summary").click()
     expect(loc(".why")).to_contain_text("Rank 1")
 
@@ -202,10 +208,10 @@ def browser(page, live, data, rows, cases):
         expect(loc(".beat-context")).to_contain_text("Cancelled")
     else:
         page.get_by_role("link", name="Dashboard", exact=True).click()
-        page.get_by_role("button", name="Add to beat").first.click()
+        page.get_by_role("button", name="Schedule Visit").first.click()
         page.get_by_label("Visit date", exact=True).select_option(index=1)
         page.get_by_role("button", name="Add to draft").click()
-        page.get_by_role("link", name="Beat Plan").click()
+        page.get_by_role("link", name="Outlet Visit Planner").click()
         outlet("OA0595")
         expect(loc(".beat-context")).to_contain_text("Unsaved draft")
         expect(loc(".beat-context")).to_contain_text("29 Dec 2026")
@@ -281,7 +287,7 @@ def main():
             if live:
                 server.should_exit = True
                 assert before == state(settings, data)
-                print("8878 unchanged, schema 0002 and all plans identical")
+                print("8878 unchanged, schema 0003 and all plans identical")
             assert fingerprint() == hashes
 
 

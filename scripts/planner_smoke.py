@@ -36,6 +36,8 @@ def mock_routes(page):
             return respond(
                 [{k: r[k] for k in ("bdm_code", "territory", "name")} for r in staff]
             )
+        if parts[-1] in ("visits", "followups"):
+            return respond([])
         code = parts[1]
         if parts[0] == "outlets":
             return respond(
@@ -43,6 +45,14 @@ def mock_routes(page):
             )
         group = [r for r in rows if r.candidate == code]
         if parts[2] == "beat-plans":
+            if len(parts) == 3:
+                return respond(
+                    [
+                        p.model_dump(mode="json")
+                        for (k, _), p in plans.items()
+                        if k == code
+                    ]
+                )
             week = parts[3]
             plan = plans.get(
                 (code, week),
@@ -160,7 +170,7 @@ def run(page, offline, write):
         raise SystemExit("Week already saved, stopping")
 
     def add(index):
-        button("Add to beat").first.click()
+        button("Schedule Visit").first.click()
         page.get_by_label("Visit date", exact=True).select_option(index=index)
         button("Add to draft").click()
 
@@ -168,14 +178,14 @@ def run(page, offline, write):
     page.once("dialog", lambda d: d.dismiss())
     button("Next week").click()
     expect(page.locator(".week")).to_contain_text("28 Dec")
-    link("Beat Plan")
+    link("Outlet Visit Planner")
     button("Remove").click()
-    text("No stops yet. Choose outlets or add a recommendation.").wait_for()
+    text("No Visits Scheduled").wait_for()
     link("Outlets")
     page.get_by_role("searchbox").fill("OA0595")
     text("OA0595").wait_for()
     add(0)
-    link("Beat Plan")
+    link("Outlet Visit Planner")
     button("Remove").click()
     link("Dashboard")
     text("OA0595").wait_for()
@@ -183,11 +193,11 @@ def run(page, offline, write):
     button("Coverage & discovery").click()
     page.locator(".card").first.wait_for()
     add(1)
-    link("Beat Plan")
+    link("Outlet Visit Planner")
     button("Move down").first.click()
-    page.get_by_label("Target capacity").fill("1")
+    page.get_by_label("Weekly Visit Target").fill("1")
     text("1 over target").wait_for()
-    page.get_by_label("Target capacity").fill("10")
+    page.get_by_label("Weekly Visit Target").fill("10")
     page.get_by_label("Visit date", exact=True).first.select_option(index=2)
     for width in [375, 1280]:
         page.set_viewport_size({"width": width, "height": 950})
@@ -196,7 +206,7 @@ def run(page, offline, write):
             raise SystemExit("Planner overflow")
         screen(f"planner-{width}")
     button("Review & save").click()
-    button("Confirm save").wait_for()
+    button("Confirm Schedule").wait_for()
     if not (offline or write):
         button("Close").click()
         print("Draft browser checks passed. No write attempted.")
@@ -209,7 +219,7 @@ def run(page, offline, write):
             expect(page.get_by_role("dialog")).to_contain_text("OA0595")
         for checkbox in page.get_by_role("checkbox").all():
             checkbox.check()
-        button("Confirm save").click()
+        button("Confirm Schedule").click()
         text("Week saved · revision " + str(revision)).wait_for()
 
     if offline:
@@ -218,7 +228,7 @@ def run(page, offline, write):
             lambda r: r.fulfill(status=503, json={"detail": "Service unavailable"}),
             times=1,
         )
-        button("Confirm save").click()
+        button("Confirm Schedule").click()
         page.get_by_role("alert").wait_for()
     confirm(1)
     page.reload()
@@ -250,9 +260,16 @@ class FrontendHandler(SimpleHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        if urlsplit(self.path).path.startswith("/outlets/") or urlsplit(
+        if urlsplit(self.path).path.startswith(("/outlets/", "/visits/")) or urlsplit(
             self.path
-        ).path in ("/beat", "/outlets"):
+        ).path in (
+            "/beat",
+            "/outlets",
+            "/followups",
+            "/field-visits",
+            "/visit-history",
+            "/beat/saved",
+        ):
             self.path = "/index.html"
         super().do_GET()
 

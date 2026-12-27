@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { OutletLink } from "./OutletLink";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -94,7 +95,7 @@ export function Add({
   const [day, setDay] = useState(week);
   const [note, setNote] = useState("");
   return (
-    <Dialog title="Add to weekly beat" close={close}>
+    <Dialog title="Schedule Visit" close={close}>
       <h3>{row.outlet_name || row.outlet_code}</h3>
       <p>
         {row.outlet_code} · {row.reporting_town} · <Assignment row={row} />
@@ -145,7 +146,7 @@ export function Capacity({ plan }: { plan: Plan }) {
       <progress
         value={n}
         max={plan.capacity || 1}
-        aria-label="Weekly capacity"
+        aria-label="Weekly Visit Target"
       />
     </div>
   );
@@ -190,11 +191,11 @@ export function Planner({
     <section className="planner">
       <div className="panel">
         <div className="row spread">
-          <h2>Weekly target</h2>
+          <h2>Weekly Visit Target</h2>
           <input
             className="target"
             type="number"
-            aria-label="Target capacity"
+            aria-label="Weekly Visit Target"
             min={1}
             step={1}
             value={plan.capacity || ""}
@@ -230,11 +231,7 @@ export function Planner({
           </p>
         )}
       </div>
-      {!plan.items.length && (
-        <p className="feedback">
-          No stops yet. Choose outlets or add a recommendation.
-        </p>
-      )}
+      {!plan.items.length && <p className="feedback">No Visits Scheduled</p>}
       {Array.from({ length: 7 }, (_, i) => datePlus(plan.week, i)).map(
         (day) => {
           const group = plan.items.filter((s) => s.day === day);
@@ -259,7 +256,7 @@ export function Planner({
                           {r?.outlet_name || s.outlet_code}
                         </OutletLink>
                       </h3>
-                      {active(s) && (
+                      {active(s) && !s.completion && (
                         <div className="row">
                           <button
                             disabled={!i}
@@ -283,15 +280,27 @@ export function Planner({
                       {r && <Assignment row={r} />}
                     </p>
                     <strong>
-                      {cancelled
-                        ? "Cancelled"
-                        : s.cancel
-                          ? "Cancellation pending"
-                          : s.original && s.original !== s.day
-                            ? "Date changed"
-                            : s.status || "Draft"}
+                      {s.completion
+                        ? s.completion === "demo"
+                          ? "Demo completed"
+                          : "Completed"
+                        : cancelled
+                          ? "Cancelled"
+                          : s.cancel
+                            ? "Cancellation pending"
+                            : s.original && s.original !== s.day
+                              ? "Date changed"
+                              : s.status || "Draft"}
                     </strong>
-                    {active(s) && (
+                    {active(s) && s.original && !s.completion && !dirty && (
+                      <Link
+                        className="link"
+                        to={"/visits/" + s.outlet_code + "?week=" + plan.week}
+                      >
+                        Start or resume visit
+                      </Link>
+                    )}
+                    {active(s) && !s.completion && (
                       <>
                         <div className="filtergrid">
                           <label>
@@ -340,7 +349,7 @@ export function Planner({
                           />
                         </label>
                       )}
-                    {!cancelled && (
+                    {!s.completion && !cancelled && (
                       <button
                         className="danger"
                         onClick={() =>
@@ -398,7 +407,7 @@ export function Review({
     );
   const extra = plan.items.filter(active).length > plan.capacity;
   return (
-    <Dialog title="Confirm weekly beat" close={close} busy={busy}>
+    <Dialog title="Confirm Schedule" close={close} busy={busy}>
       <p>
         {code} · Week of {label(plan.week, true)} · Demo planning
       </p>
@@ -444,7 +453,7 @@ export function Review({
         onClick={() => save(ack, over)}
       >
         <Check />
-        {busy ? "Saving…" : "Confirm save"}
+        {busy ? "Saving…" : "Confirm Schedule"}
       </button>
     </Dialog>
   );

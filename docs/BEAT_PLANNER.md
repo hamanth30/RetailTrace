@@ -34,3 +34,13 @@ The composite key (bdm_code, week) prevents duplicate headers. One PUT includes 
 On an uncertain save result reload before retrying. A network timeout may occur after a commit. Discard and reload abandons local changes, so copy necessary notes privately first. A failed save keeps edits in memory. Status changes record prior and new dates, reason and UTC event time in JSONB. The selection source is the user's entry path. View current historical rationale from the API. We do not freeze scores or copy full explanations. A changed scoring policy can therefore change the retrospective explanation.
 
 Schema execution and demonstration writes require separate approvals. No automatic migration, background saving, deletion or test database creation.
+
+## Linked visits
+
+Opening a planned or rescheduled stop can start a guided visit. The composite relationship preserves the original date and selection history. Completion increments the header revision and supplies a derived field or demo completion label. Capacity still counts the scheduled slot. Started, abandoned and cancelled stops never acquire completion through starting. Completed dates, notes and cancellation are locked. See [guided visits](GUIDED_VISITS.md).
+
+## User terminology and weekly totals
+
+**Visit Planner** is the user-facing name for the industry-standard **Beat Planning** functionality. The navigation label is Outlet Visit Planner. Technical identifiers, including /beat, beat_plans and beat_plan_items, remain stable.
+
+Saved Visit Plans uses /beat/saved. The period filter compares the inclusive seven-day range with today's IST date. The date filter accepts any day within the week. Only committed headers appear. Scheduled Visits counts all rows. Active excludes cancellations. Pending equals active minus completed. Rescheduled is a subset of active rows with rescheduled status. Each item counts once. Remaining target slots equal target minus active, with excess shown separately. Weekly Visit Target measures active divided by target. Visit Progress measures completed divided by active and shows an empty state when there are no active slots. Demo completions are labelled.

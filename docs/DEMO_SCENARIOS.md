@@ -29,3 +29,7 @@ Verified persistent demo · choose BDM009, navigate to Beat Plan and select the 
 ## Prepare for OA0595
 
 Select BDM009, choose the week of 28 December 2026 and open the top recovery outlet in Trichy. Compare June and July, toggle units, read both historical visits and expand the score. Review the Mobile Specialist prompts. With the Phase 4 saved plan, verify the December 29 stop, open Beat Plan and inspect OA0361's cancellation. Avoid saving. Try OA0640 for missing billing, OA0101 for zero, OA0784 for no name, OA0400 for missing coordinates, OA0163 for ambiguity, OA0807 for no logged visit and OA0452 for multiple visits on one day.
+
+## Phase 6
+
+Inspect OA0099 and OA0818 in the original file. The registered points coincide. The offline identity test rejects the other counter's public demonstration label. A landmark can aid human review but cannot resolve identity automatically. Run the offline browser script for the denied GPS and alternate-location cases. For an existing approved BDM009 demonstration, open OA0595 and inspect App visits before starting anything. Replaying live writes requires separate approval.

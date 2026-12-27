@@ -37,6 +37,11 @@ def prepare(current, edit, eligible):
             raise RuleError("Visit dates must fall in this week.")
         if previous and previous.source != stop.source:
             raise RuleError("Selection source cannot change.")
+        if previous and previous.completion:
+            if stop.cancel or stop.day != previous.day or stop.note != previous.note:
+                raise RuleError("Completed visits cannot be edited.")
+            result.append(previous)
+            continue
         if previous and previous.status == "cancelled":
             if (
                 not stop.cancel

@@ -94,3 +94,33 @@ The SQL targets the configured development schema after 0001. It creates only th
 |beat_plan_items|note, history|Planning note up to 500 characters and JSONB array of dated change reasons. No historical discussion implied.|
 
 Confirmed state is represented by an existing header. Draft state lives in browser memory. No separate plan ID, item ID or recommendation snapshot is required for this scope. Never interpret these records as completed visits.
+
+## Revision 0003 · Guided visits
+
+The Alembic upgrade from 0002 creates two tables in one transaction. Offline SQL contains two CREATE TABLE statements, four explicit CREATE INDEX statements and one version update. No original table, beat constraint or historical record is changed by the migration.
+
+| visit_sessions column | Type and purpose |
+|---|---|
+| id | UUID PK for session lookup |
+| bdm_code, outlet_code | Required text FKs to original master keys for scope and ownership |
+| week | Optional DATE. Composite FK with BDM and outlet references beat_plan_items. Null for unplanned work |
+| demo | Required boolean provenance, immutable via API |
+| status, revision | Restricted lifecycle text and positive integer for stale-update rejection |
+| started_at, ended_at | TIMESTAMPTZ start and nullable terminal time. Enforces end-state consistency and ordering |
+| checklist | JSONB version, outlet type and one to five question snapshots |
+| draft | JSONB answer map, reason and proposed tasks. Finalized in place for an immutable session |
+| location, identity | Nullable JSONB latest readings or explicit errors and server receipt times. Identity stores result only |
+| landmark_text, location_description | Optional VARCHAR(250) and VARCHAR(500) for nearby landmark and specific counter location |
+| landmark_recorded_at | Nullable TIMESTAMPTZ present when either description exists |
+| classification | Required summary text derived from separate signals |
+
+Outlet lookup index plus two partial unique indexes enforce one active visit per BDM and one non-abandoned visit per linked stop. An abandoned link can be retried. A single evidence snapshot and bounded five-question set fit the parent lifecycle without separate history or template tables.
+
+| followups column | Type and purpose |
+|---|---|
+| id, session_id | UUID PK and indexed FK to visit_sessions, deriving BDM, outlet and demo provenance |
+| description, due | Nonempty VARCHAR(500) and required DATE for a specific task |
+| status | Open, completed or cancelled text for independent progress |
+| created_at, closed_at | TIMESTAMPTZ events with null closure only for open actions |
+
+Follow-ups have their own table because they can change after the visit locks. See [transaction rules](GUIDED_VISITS.md) and [location semantics](VISIT_VERIFICATION.md).

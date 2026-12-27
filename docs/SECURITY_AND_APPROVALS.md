@@ -124,3 +124,7 @@ Phase 2 checkpoints A through C completed by the user. D and E authorized and ve
 ## Phase 4 approvals
 
 The user separately approved read-only verification, Alembic revision 0002 and one UI-confirmed BDM009 demonstration for the empty week starting 28 December 2026. Write scope is OA0595 and a real coverage candidate, a move and a cancellation of the coverage stop. The plan and history must remain in place. No source changes, cleanup, other weeks or further demonstrations are authorized by these approvals.
+
+## Guided visits
+
+The existing approval rules remain in force. Schema, read-only checks, demo writes and linked completion are separate scopes. Real counter credentials require separate provisioning approval. Run locally with trusted users only. Origin checks and BDM filtering provide no authentication. Require access control, request throttling, credential rotation, consent and retention policies before public use. No background tracking, external mapping, AI transfer or photos. Do not log input, raw GPS, landmarks, tokens or private responses.

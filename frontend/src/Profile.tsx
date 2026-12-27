@@ -1,3 +1,4 @@
+import { Activity } from "./VisitLinks";
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -303,7 +304,7 @@ function BeatContext({
     <section className="panel beat-context">
       <h2>
         <CalendarDays />
-        Weekly beat
+        Weekly Visit Plan
       </h2>
       <small>
         {bdm} · Week of {label(week, true)} ·{" "}
@@ -318,11 +319,15 @@ function BeatContext({
       ) : item ? (
         <>
           <strong>
-            {item.cancel
-              ? "Cancelled"
-              : item.original && item.original !== item.day
-                ? "Date changed"
-                : (item.status ?? "Draft")}{" "}
+            {item.completion
+              ? item.completion === "demo"
+                ? "Demo completed"
+                : "Completed"
+              : item.cancel
+                ? "Cancelled"
+                : item.original && item.original !== item.day
+                  ? "Date changed"
+                  : (item.status ?? "Draft")}{" "}
             · {label(item.day, true)}
           </strong>
           <p>Selection · {item.source}</p>
@@ -337,12 +342,12 @@ function BeatContext({
       ) : (
         <p>
           {plan.revision || dirty
-            ? "No stop for this outlet in this week."
-            : "No saved plan for this week."}
+            ? "No visit scheduled for this outlet this week."
+            : "No Visits Scheduled"}
         </p>
       )}
       <Link to="/beat" className="row">
-        Open beat plan <ArrowRight />
+        Open Weekly Visit Plan <ArrowRight />
       </Link>
     </section>
   );
@@ -414,6 +419,15 @@ export default function Profile(props: Parameters<typeof BeatContext>[0]) {
           Confirm responsibility before planning a visit.
         </p>
       )}
+      {r.candidate === bdm && (
+        <Link
+          className="primary row"
+          to={"/visits/" + code + "?week=" + props.week}
+        >
+          Start or resume visit
+        </Link>
+      )}
+      <Activity bdm={bdm} outlet={code} />
       <div className="brief">
         <small>Historical snapshot · {label(r.reference_date, true)}</small>
         <strong>{r.focus}</strong>

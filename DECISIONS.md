@@ -69,3 +69,11 @@ Supervisor approval reported by the user. Use a full-week PUT and optimistic rev
 ## Phase 5 — Read-only outlet preparation
 
 Reuse the historical recommendation service over one town to preserve candidate and category ranks. Load the selected visit timeline in the same transaction. Keep the changing weekly plan in the shared React workspace to preserve draft changes. Version preparation separately from scoring and record no answers. One timeline response avoids pagination complexity at this dataset size. Reassess with longer histories.
+
+## Phase 6
+
+Store latest evidence and the bounded response snapshot on the session. Keep independent follow-ups relational. Derive completed beat state through a join and bump the schedule revision on completion so stale planners cannot overwrite the change. Use the server clock and preserve early or late timing. Use manual entry because the field label infrastructure has not been provisioned and a camera would add device and permission dependencies. Demo labels are deliberately public. Reports of landmarks never upgrade identity, location or confidence.
+
+## Phase 6 navigation enhancement
+
+Field execution remains independent of schedule creation. A weekly link needs an explicit choice whenever pending dates exist. Unplanned visits leave all schedule rows alone. The overview counts saved scheduled work across weeks and labels demo completions. Unplanned activity belongs in Visit History. A batched GET collection avoids looking up every calendar week separately. The separate priority queues retain policy 3.0 ranks.

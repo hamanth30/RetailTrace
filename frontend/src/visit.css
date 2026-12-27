@@ -1,0 +1,85 @@
+.guided,
+.visit-links {
+  display: grid;
+  gap: 14px;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.guided {
+  max-width: 760px;
+  margin-inline: auto;
+  align-content: start;
+}
+.guided .row {
+  flex-wrap: wrap;
+}
+.guided fieldset {
+  display: grid;
+  gap: 14px;
+}
+.guided a,
+.visit-links a {
+  display: flex;
+  align-items: center;
+  color: var(--teal);
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 650;
+}
+.guided h2 {
+  font-size: 18px;
+}
+.guided .cue,
+.visit-links {
+  background: var(--light);
+  padding: 14px;
+  border-radius: 14px;
+}
+.visit-links {
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.guided .mode {
+  background: var(--ink);
+  color: white;
+  padding: 12px 16px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.guided .mode.demo {
+  background: #78350f;
+}
+.guided progress {
+  width: 100%;
+  accent-color: var(--teal);
+  height: 10px;
+}
+.guided [role="alert"] {
+  color: var(--danger);
+  font-weight: 600;
+}
+.guided .private {
+  white-space: pre-wrap;
+}
+.guided .answer {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.guided .answer p {
+  margin-top: 6px;
+}
+.guided small {
+  color: var(--muted);
+}
+.guided button {
+  flex-wrap: wrap;
+}
+.guided .primary {
+  width: 100%;
+}
+.guided code {
+  font-weight: bold;
+}

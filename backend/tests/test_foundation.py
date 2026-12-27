@@ -48,4 +48,4 @@ def test_api():
         app.dependency_overrides[session] = lambda: None
         for path in ["bdms/bad", "outlets/bad", "outlets?limit=101", "bdms?offset=-1"]:
             assert client.get(path).status_code == 422
-        assert len(app.openapi()["paths"]) == 15
+        assert len(app.openapi()["paths"]) == 21
