@@ -1,0 +1,178 @@
+.mg {
+  gap: 18px;
+  overflow-wrap: anywhere;
+  padding-bottom: 30px;
+}
+.mg,
+.mg * {
+  min-width: 0;
+}
+.mg .panel {
+  padding: 16px;
+}
+.mg .panel,
+.mg-grid {
+  align-content: start;
+}
+.mg .row,
+.mg-tabs {
+  row-gap: 10px;
+}
+.mg-tabs,
+.mg-filters,
+.mg-grid,
+.mg-kpi {
+  display: grid;
+  gap: 10px;
+}
+.mg-tabs,
+.mg-kpi {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mg-tabs button {
+  padding: 9px;
+  font-size: 13px;
+}
+.mg button[aria-pressed="true"] {
+  color: white;
+  background: #0f172a;
+}
+.mg-tabs button:last-child {
+  grid-column: 1/-1;
+}
+.mg-filters {
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+}
+.mg :is(select, input) {
+  width: 100%;
+  max-width: 100%;
+  background: white;
+}
+.mg label {
+  display: grid;
+  gap: 5px;
+  color: #475569;
+  font-size: 13px;
+}
+.mg-kpi > * {
+  display: grid;
+  justify-items: start;
+  text-align: left;
+  gap: 6px;
+}
+.mg-kpi button {
+  padding: 14px;
+  background: #fff;
+  color: #0f766e;
+}
+.mg-kpi strong {
+  font-size: 26px;
+  color: #0f172a;
+}
+.mg .mg-line {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  justify-content: stretch;
+  padding: 12px 8px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.mg summary {
+  font-weight: 600;
+  cursor: pointer;
+  color: #0f766e;
+  padding: 10px 0;
+}
+.mg-chart {
+  height: 190px;
+  font-size: 12px;
+}
+.mg-scroll {
+  overflow: auto;
+}
+.mg table {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+.mg td,
+.mg th {
+  text-align: right;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 10px;
+}
+.mg tr > :first-child,
+.mg caption {
+  text-align: left;
+}
+.mg caption {
+  padding: 8px;
+  color: #475569;
+}
+.mg-note {
+  border-radius: 10px;
+  background: #e6f5f2;
+  color: #134e4a;
+  padding: 14px;
+  line-height: 1.55;
+}
+@media (min-width: 700px) {
+  .mg-tabs {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .mg-tabs button:last-child {
+    grid-column: auto;
+  }
+  .mg-kpi {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .mg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .mg .panel {
+    padding: 20px;
+  }
+}
+
+.mg [hidden] {
+  display: none;
+}
+.mg .mg-kpi button {
+  justify-content: start;
+  opacity: 1;
+}
+.mg .mg-kpi button:disabled {
+  color: #475569;
+}
+.mg select[aria-label="Coverage status"] {
+  width: auto;
+}
+.mg [id] {
+  scroll-margin-top: 90px;
+}
+.mg .link {
+  padding: 0;
+  min-height: 34px;
+}
+.mg .panel.stack {
+  gap: 10px;
+}
+@media (max-width: 699px) {
+  .mg {
+    gap: 12px;
+  }
+  .mg .panel {
+    padding: 12px;
+  }
+  .mg .mg-tabs {
+    gap: 6px;
+  }
+  .mg .mg-tabs button {
+    padding: 6px;
+  }
+  .mg h1 {
+    font-size: 22px;
+  }
+}

@@ -17,10 +17,13 @@ aside {
     align-items: stretch;
   }
   .shell nav a {
-    font-size: clamp(10px, 2.7vw, 12px);
+    min-width: 0;
+    font-size: clamp(10px, 2.35vw, 12px);
+    overflow-wrap: normal;
     padding: 6px 0;
     justify-content: center;
-    white-space: nowrap;
+    text-align: center;
+    white-space: normal;
     min-height: 50px;
   }
   .nav-short {

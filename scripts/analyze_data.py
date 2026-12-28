@@ -2,17 +2,18 @@
 import argparse
 import sys
 from hashlib import sha256
-from pathlib import Path
-from math import radians, sin, cos, asin, sqrt
 from itertools import combinations
+from math import asin, cos, radians, sin, sqrt
+from pathlib import Path
+
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ['outlets', 'billing-monthly', 'visit-log', 'bdms']
 O, B, V = 'Outlet Code', 'BDM Code', 'Visit ID'
 KEYS = [[O], [O, 'Month'], [V], [B]]
-ALIASES = dict(Cbe='Coimbatore', Madras='Chennai', Mdu='Madurai', Nellai='Tirunelveli',
-               Tanjore='Thanjavur', Tiruchirappalli='Trichy', Tiruppur='Tirupur')
+ALIASES = {'Cbe': 'Coimbatore', 'Madras': 'Chennai', 'Mdu': 'Madurai', 'Nellai': 'Tirunelveli',
+               'Tanjore': 'Thanjavur', 'Tiruchirappalli': 'Trichy', 'Tiruppur': 'Tirupur'}
 DATES = {'Joined': ['%Y-%m-%d'], 'Onboarded': ['%d/%m/%Y','%Y-%m-%d','%d-%b-%y'],
          'Visit Date': ['%d/%m/%Y','%Y-%m-%d'], 'Month': ['%Y-%m'], 'Check In':['%H:%M']}
 TYPES = {'Month':'DATE', 'Check In':'TIME', 'Units':'INTEGER', 'Value':'NUMERIC',
@@ -83,8 +84,8 @@ def score(prev,cur,days,history,cap,weights=WEIGHTS,bands=BANDS):
 
 
 def profile(frames):
-    lines = ['# Source dictionary', 'Raw distinct excludes blanks. Read as text first. Null reflects observed blanks. '
-             'Require keys, reject missing required fields and preserve raw values for review. Bad counts are conversion failures.']
+    lines = ['# Source dictionary', ('Raw distinct excludes blanks. Read as text first. Null reflects observed blanks. '
+             'Require keys, reject missing required fields and preserve raw values for review. Bad counts are conversion failures.')]
     for n,df,key in zip(FILES,frames,KEYS):
         lines += [f'## {n}.csv ({len(df)} × {len(df.columns)})',
                   f'Candidate key {key}. Extra exact rows {df.duplicated().sum()}, extra key rows {df.duplicated(key).sum()}.',

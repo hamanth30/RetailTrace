@@ -40,11 +40,11 @@ def hydrate(db, code, headers):
                 s.status == "completed",
             ),
         )
-        .where(items.c.bdm_code == code, items.c.week.in_(weeks))
+        .where(items.c.bdm_code == code if code else True, items.c.week.in_(weeks))
         .order_by(items.c.week.desc(), items.c.position)
     ).mappings()
     for r in rows:
-        grouped[r["week"]].append(
+        grouped[code or r["bdm_code"], r["week"]].append(
             SavedStop(
                 **{k: r[k] for k in SavedStop.model_fields if k != "completion"},
                 completion=None
@@ -54,7 +54,7 @@ def hydrate(db, code, headers):
                 else "field",
             )
         )
-    return [Plan(**h, items=grouped[h["week"]]) for h in headers]
+    return [Plan(**h, items=grouped[code or h["bdm_code"], h["week"]]) for h in headers]
 
 
 def saved_weeks(db, code, page):

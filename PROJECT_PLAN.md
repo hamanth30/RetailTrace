@@ -60,3 +60,6 @@ The first column describes TASK.md. The implementation choices and tests in the 
 - Field Visits now opens on category-specific priorities. Scheduled and active work, outlet intelligence, guided sessions, visit history and follow-ups share the selected BDM.
 - Outlet Visit Planner separates drafting from persisted weekly schedules. Keep the existing confirmation and revision safeguards.
 - See [Phase 6 results](docs/PHASE_6.md) for verification and limitations. Management Overview remains deferred. The original assessment email still needs independent review before submission.
+
+### Phase 7 · management review
+Implemented local read-only reporting at /management. See [Phase 7 verification](docs/PHASE_7.md). Supervisor review is pending. Keep the original assessment email check, clean startup timing, README, demo recording and authorized submission as separate delivery tasks. Do not start Phase 8 automatically.

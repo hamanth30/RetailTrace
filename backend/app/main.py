@@ -15,6 +15,7 @@ from sqlalchemy import select
 from .db import Settings, engine_for
 from .directory import b, directory, o, staff, t, v
 from .domain.priority import Identity
+from .management.routes import router as management
 from .params import DB, BCode, OCode, Paging
 from .planning.routes import router as planner
 from .recommendations import router as priorities
@@ -178,6 +179,7 @@ def create_app(settings: Settings):
     )
 
     api.state.settings = settings
+    api.include_router(management, prefix=settings.api_prefix)
     api.include_router(guided, prefix=settings.api_prefix)
     api.include_router(planner, prefix=settings.api_prefix)
     api.state.reference_date = settings.historical_reference_date

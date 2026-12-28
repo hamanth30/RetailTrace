@@ -77,3 +77,6 @@ Store latest evidence and the bounded response snapshot on the session. Keep ind
 ## Phase 6 navigation enhancement
 
 Field execution remains independent of schedule creation. A weekly link needs an explicit choice whenever pending dates exist. Unplanned visits leave all schedule rows alone. The overview counts saved scheduled work across weeks and labels demo completions. Unplanned activity belongs in Visit History. A batched GET collection avoids looking up every calendar week separately. The separate priority queues retain policy 3.0 ranks.
+
+### Management reporting · Phase 7
+Use one filtered, read-only report with view-specific detail pages. Reuse the recommendation snapshot, batched schedule completion projection and issued follow-ups. This keeps aggregates and records consistent within a request at the supplied scale. It loads the full reporting population before slicing details. Revisit database-side aggregation and pagination as activity grows. Keep field and demonstration sessions mutually exclusive in activity reports. Monitor complete saved schedules across both modes with explicit demo counts. Retain inferred candidate labels, overlap flags and actual response codes. No inferred business causes, employee scores, write controls or schema changes.

@@ -98,3 +98,6 @@ Use policy 3.0 unchanged. A missing month breaks the chart line. Zero remains ob
 ## Phase 6
 
 A visit represents a BDM report. Completion requires explicit discussion outcomes and a reason for incomplete or conflicting evidence. Location, identity and landmark statements are distinct. Demonstrations stay labelled at every stage. See [evidence classification](VISIT_VERIFICATION.md) and [follow-up rules](FOLLOWUPS.md).
+
+## Management visibility
+Use [management metrics](MANAGEMENT_METRICS.md). Keep historical billing, candidate priorities and recorded historical visits independent from application sessions. Use completed structured responses for outcomes. Show evidence limitations and saved drafts separately. Exclude cancellations from scheduled completion denominators. No manager action changes the source records.

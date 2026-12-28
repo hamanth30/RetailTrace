@@ -96,3 +96,30 @@ The plan GET adds nullable completion (demo or field). Errors include 403 for a 
 ## Saved schedule collection
 
 GET /api/v1/bdms/{bdm_code}/beat-plans accepts limit (1–100, default 25) and offset (default 0). The response is a newest-first array of the existing Plan shape. Unsaved weeks never appear. An empty page returns an empty array. Invalid pagination returns 422 and an unknown BDM returns 404. The read-only repeatable-read transaction checks the manager, pages persisted headers and fetches the corresponding ordered items and completion flags in one batched join. An empty page skips the join. Single-week GET and confirmed PUT remain unchanged.
+
+## Management report
+GET `/api/v1/management/overview` returns a snapshot for the trusted local demonstration. No management mutations exist.
+
+| Query | Values and effects |
+|---|---|
+| view | overview (default), activity, evidence, insights, followups |
+| bdm, territory, kind | BDM code, exact territory and outlet type |
+| start, end | Inclusive ISO visit start dates in IST, start must precede or equal end |
+| week | ISO configured first day of planning week |
+| mode, status, linkage | field (default) or demo, active/completed/abandoned, planned/unplanned |
+| evidence | review or an exact stored classification for the selected mode |
+| category, band, coverage | recovery/coverage, High/Medium/Low/Review, scheduled/completed/unaddressed |
+| session, outlet | UUID or OA code for individual session drill-downs |
+| topic, outcome | performance/blockers/support/collections/order and a stored answer label. Outcome requires topic |
+| task, due | open/overdue/completed/cancelled and exact ISO due date |
+| offset, limit | 0 through 1000000 and 1 through 100, defaults 0 and 10 |
+
+The envelope includes reference, today, types, weeks, history, months, breakdown, activity, managers, priorities, outcomes, total and records. Total counts matching details before pagination. Overview records sort by category, candidate, rank and outlet. Activity returns weekly plans with metrics newest week first then BDM. Evidence and insights return projected sessions newest start first then ID. Insights excludes unfinished sessions. Follow-ups sort by due, creation and ID. Unknown parameters or invalid ranges return 422. Unavailable database returns 503.
+
+Example GET `/api/v1/management/overview?view=activity&bdm=BDM009&week=2026-12-28`. Observed record metrics excerpt follows.
+
+```json
+{"scheduled":2,"active":1,"remaining":9,"completed":1,"demos":1,"pending":0,"cancelled":1,"rescheduled":0}
+```
+
+See [management guide](MANAGEMENT_OVERVIEW.md) for filter scopes.

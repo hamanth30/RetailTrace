@@ -19,3 +19,6 @@ The six destinations are Dashboard, Outlet Visit Planner, Field Visits, Outlets,
 Field Visits opens Priority Outlets. Select a queue, search by name or code, or filter by town, type, assignment, priority and schedule. Start New Visit searches both queues with separate headings. The server assigns ranks before filtering. The six-card pages preserve that order. Scheduled Visits separates today, upcoming, overdue, completed and cancelled dates. Active Visits shows saved evidence and response progress. Visit History lists the selected BDM's app sessions. Imported visits remain in the outlet profile.
 
 Use Create Visit Plan to work on a draft and Saved Visit Plans to inspect persisted schedules. Open the week to inspect individual dates, changes and linked summaries. Edit Schedule reuses the existing review and confirmation workflow.
+
+## Management workspace
+Use the seven-item primary navigation with Manage on narrow screens. A responsive five-button report switcher, collapsible filters, mode selector and cards separate operational and historical sections. The billing chart has an adjacent numeric table in a keyboard-scrollable region. Use text alongside progress bars and evidence labels. Mask names, session IDs and free text in screenshots.

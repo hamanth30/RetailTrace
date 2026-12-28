@@ -266,6 +266,7 @@ class FrontendHandler(SimpleHTTPRequestHandler):
             "/beat",
             "/outlets",
             "/followups",
+            "/management",
             "/field-visits",
             "/visit-history",
             "/beat/saved",

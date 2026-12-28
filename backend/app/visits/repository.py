@@ -70,7 +70,7 @@ def tasks(db, bdm, key=None):
     query = (
         select(actions, s.outlet_code, s.demo, s.bdm_code)
         .join_from(actions, sessions)
-        .where(s.bdm_code == bdm)
+        .where(s.bdm_code == bdm if bdm is not None else True)
     )
     if key:
         query = query.where(a.session_id == key)

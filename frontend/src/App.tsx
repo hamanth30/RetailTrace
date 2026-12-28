@@ -5,6 +5,7 @@ import { WeekContext } from "./OutletLink";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useMatch, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
+  ChartColumn,
   ClipboardList,
   History,
   MapPin,
@@ -41,6 +42,7 @@ import {
 import { Feedback, Recommendations } from "./Recommendations";
 import { Add, Capacity, Planner, Review } from "./Planner";
 
+const Management = lazy(() => import("./management/Management"));
 const Profile = lazy(() => import("./Profile"));
 const links = [
   { to: "/", title: "Dashboard", icon: LayoutDashboard },
@@ -49,6 +51,7 @@ const links = [
   { to: "/outlets", title: "Outlets", icon: Store },
   { to: "/visit-history", title: "Visit History", icon: History },
   { to: "/followups", title: "Follow-ups", icon: ClipboardList },
+  { to: "/management", title: "Management Overview", icon: ChartColumn },
 ];
 function Brand() {
   return (
@@ -150,7 +153,8 @@ function Workspace({
   const field = ["/field-visits", "/visit-history", "/beat/saved"].includes(
     location.pathname,
   );
-  const special = profileCode || visit || tasks || field;
+  const management = location.pathname === "/management";
+  const special = management || profileCode || visit || tasks || field;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname, location.search]);
@@ -159,7 +163,9 @@ function Workspace({
     planPath = "/bdms/" + code + "/beat-plans/" + week;
   const summary = useData<Summary>(special ? "" : path + "/summary");
   const directory = usePages<Rec>(special ? "" : path);
-  const saved = useData<Plan>(field || tasks || visit ? "" : planPath);
+  const saved = useData<Plan>(
+    management || field || tasks || visit ? "" : planPath,
+  );
   const [edited, set] = useState<Plan>(),
     [confirmed, persist] = useState<Plan>();
   const plan = edited || confirmed || (saved.data && draft(saved.data));
@@ -274,6 +280,7 @@ function Workspace({
                       "/outlets": "Outlets",
                       "/visit-history": "History",
                       "/followups": "Follow-ups",
+                      "/management": "Manage",
                     } as Record<string, string>
                   )[to]
                 }
@@ -323,7 +330,13 @@ function Workspace({
       </header>
       <main className="content">
         <WeekContext.Provider value={week}>
-          {field ? (
+          {management ? (
+            <Suspense
+              fallback={<p role="status">Loading management reports...</p>}
+            >
+              <Management staff={staff} />
+            </Suspense>
+          ) : field ? (
             <FieldVisits
               key={location.pathname}
               bdm={bdm}

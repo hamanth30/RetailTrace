@@ -74,3 +74,6 @@ App.tsx routes /visits/{outletCode}, /visits/{uuid} and /followups to VisitLinks
 ## Field Visits workspace
 
 FieldVisits.tsx composes existing recommendation, plan and application history types. schedule.ts handles date grouping and denominators. The client reads successive API pages to cover the selected territory and all persisted weeks before filtering, then displays six priority cards or saved weeks at a time. This suits the current territory sizes. For large archives, move filters and summary aggregation to the server. Active evidence progress needs a single detail request because only one session may be active. VisitLinks.tsx delegates all submissions to the existing session endpoints. No schema or policy changes.
+
+## Phase 7 management reporting
+The lazy React management workspace reads a FastAPI GET route. Pydantic validates query filters. The repository opens the same read-only repeatable snapshot used by policy 3.0 and batches historical visitor counts, staff, plans, stops, sessions and actions. The reporting service scopes and aggregates those records before paging. Weekly stops are grouped by both BDM and week. No new persistent objects, background jobs or external services. See [management metrics](MANAGEMENT_METRICS.md).
