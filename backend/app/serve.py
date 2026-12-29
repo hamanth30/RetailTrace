@@ -1,11 +1,14 @@
 """Container entry point with same-origin static assets."""
 
+from pathlib import Path
+
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .main import factory
 
 app = factory()
+dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 
 @app.get("/visits/{key}", include_in_schema=False)
@@ -19,7 +22,7 @@ app = factory()
 @app.get("/outlets/{outlet_code}", include_in_schema=False)
 @app.get("/outlets", include_in_schema=False)
 def workspace():
-    return FileResponse("public/index.html")
+    return FileResponse(dist / "index.html")
 
 
-app.mount("/", StaticFiles(directory="public", html=True), name="web")
+app.mount("/", StaticFiles(directory=dist, html=True), name="web")

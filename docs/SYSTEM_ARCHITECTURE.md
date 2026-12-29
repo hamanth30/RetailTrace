@@ -1,4 +1,46 @@
-# RetailTrace architecture · Phase 3
+﻿# RetailTrace architecture
+
+## Phase 9 deployed shape
+
+```mermaid
+flowchart TD
+  B[Local BDM selector] --> U[React BDM workspace]
+  M[Manager sign-in] --> V[React manager workspace]
+  U --> F[FastAPI static files and REST]
+  V --> F
+  F --> A[Session and role checks]
+  A --> R[Historical recommendations]
+  A --> I[Outlet intelligence]
+  A --> P[Visit planning]
+  A --> G[Guided visits and verification]
+  A --> H[Follow-up management]
+  A --> T[Read-only management analytics]
+  R & I & P & G & H & T --> S[SQLAlchemy Core and Psycopg]
+  A --> S
+  S --> N[(Neon PostgreSQL)]
+  C[Private original CSVs] --> D[Approved import and validation]
+  D --> N
+```
+
+## Business workflow
+
+```mermaid
+flowchart LR
+  A[Select profile] --> B[Review recovery or coverage reasons]
+  B --> C[Compare outlet billing and history]
+  C --> D[Confirm weekly plan]
+  D --> E[Start or resume visit]
+  C -->|Unplanned| E
+  E --> F[Record available evidence and limitations]
+  F --> G[Answer up to five questions]
+  G --> H[Review actions and complete]
+  H --> I[Track follow-ups]
+  H --> J[Management review]
+  I --> J
+```
+
+The assessment service uses one worker with temporary BDM tokens. Manager sessions persist separately. FastAPI serves the compiled UI and explicitly registered workspace URLs. Unknown API paths return an error. Health checks are independent of source readiness.
+
 
 ~~~mermaid
 flowchart LR

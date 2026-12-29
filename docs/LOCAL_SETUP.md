@@ -1,3 +1,7 @@
+﻿# Current startup
+
+Use [python start.py](../README.md) for the complete loopback assessment. Docker bridge access is manager-only. The following earlier development and database procedures are separate from normal startup. Use the current access requirements in [Phase 9](PHASE_9.md).
+
 # Windows local setup
 
 Use PowerShell from the repository root. Supply the original four CSVs privately in data/raw for source tests. Keep the project on loopback. No database is required for these commands in a fresh, unconfigured shell.
@@ -20,7 +24,7 @@ python -m uvicorn backend.app.main:factory --factory --host 127.0.0.1 --port 800
 npm.cmd --prefix frontend run dev
 ~~~
 
-Open http://127.0.0.1:5173 and http://127.0.0.1:8000/docs locally. Keep VITE_API_BASE unset for the default. If API_PREFIX changes, set the matching public API base in the frontend process environment. Never prefix secrets with VITE_. Vite file-based environment loading is disabled.
+Open http://127.0.0.1:5173 locally. OpenAPI documentation routes are disabled. Keep VITE_API_BASE unset for the default. If API_PREFIX changes, set the matching public API base in the frontend process environment. Never prefix secrets with VITE_. Vite file-based environment loading is disabled.
 
 ## A · Manual provisioning
 
@@ -54,7 +58,7 @@ finally { Remove-Item Env:VERIFY_ORIGINAL_PG }
 
 ## Optional local fallback and Docker
 
-A separately approved local PostgreSQL 17 database avoids external data transfer. Choose the actual loopback port. The Compose local profile offers persistent storage on host port 55432. After authorization, privately set POSTGRES_PASSWORD for initialization and run docker compose --profile local up -d postgres. Have the local administrator provision a dedicated non-superuser role in retailtrace. Never use the bootstrap superuser as DATABASE_URL. Run C–E from the host with a local URL. For the optional app container use docker compose up --build app with a privately injected URL reachable from the container. For local Compose networking use host postgres on 5432 with TLS configured, or run the app directly on Windows using the published loopback port. Compose can implicitly load .env, so treat its use as credential access. The image excludes CSVs. Migrations and imports are explicit host commands. Docker and clean evaluator startup are unverified.
+A separately approved local PostgreSQL 17 database avoids external data transfer. Choose the actual loopback port. The optional Compose local profile requires DATABASE_URL during configuration and offers persistent storage on host port 55432. After authorization, privately set POSTGRES_PASSWORD for initialization and run docker compose --profile local up -d postgres. Have the local administrator provision a dedicated non-superuser role in retailtrace. Never use the bootstrap superuser as DATABASE_URL. Run C–E from the host with a local URL. For the optional app container use docker compose up --build app with a privately injected URL reachable from the container. For local Compose networking use host postgres on 5432 with TLS configured, or run the app directly on Windows using the published loopback port. Compose can implicitly load .env, so treat its use as credential access. The image excludes CSVs. Migrations and imports are explicit host commands. Docker and clean evaluator startup are unverified.
 
 After authorized import and build, run the following from the root with free ports 8000 and 5173. This opt-in read-only check uses root .env through backend settings, runs the local API and built React UI temporarily, and requires Edge.
 

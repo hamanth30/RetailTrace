@@ -69,3 +69,5 @@ Role separation is a project choice. See docs/PHASE_7_1.md. Hold Phase 8 for rev
 
 ## Hybrid assessment revision
 Hybrid selection supersedes BDM provisioning. Keep the assessment private and stop at Phase 7.1.
+## Phase 9
+The user reported manual UI testing. Freeze features and use the local assessment launcher for review. See docs/PHASE_9.md and docs/SUBMISSION_CHECKLIST.md. Deadline 29 December 2026 at 18:30 IST. Hold submission for supervisor review.

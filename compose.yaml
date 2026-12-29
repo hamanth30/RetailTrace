@@ -3,7 +3,15 @@ services:
     build: .
     ports: ["127.0.0.1:8000:8000"]
     environment:
-      - DATABASE_URL
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL privately}
+      APP_ENV: development
+      ASSESSMENT_DEMO: "false"
+      CORS_ORIGINS: "[]"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
   postgres:
     profiles: ["local"]
     image: postgres:17

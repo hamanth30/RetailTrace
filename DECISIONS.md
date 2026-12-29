@@ -86,3 +86,5 @@ Use revocable opaque sessions with separate account lookup transactions. Candida
 
 ## Hybrid assessment revision
 Use in-memory BDM demo sessions behind a local environment flag because auth_sessions requires a real account. This avoids dummy credentials and migration changes. Single-worker restart invalidation is acceptable for this demo.
+## Phase 9
+Use one same-origin FastAPI service with the existing Neon database. Native loopback keeps assessment selection available. Keep the peer check intact across container and hosting boundaries. Docker bridge clients use manager login only. Do not forward untrusted proxy headers. A public deployment cannot deliver the controlled assessment workflow.
