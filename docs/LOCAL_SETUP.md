@@ -1,4 +1,4 @@
-﻿# Current startup
+# Current startup
 
 Use [python start.py](../README.md) for the complete loopback assessment. Docker bridge access is manager-only. The following earlier development and database procedures are separate from normal startup. Use the current access requirements in [Phase 9](PHASE_9.md).
 
@@ -65,3 +65,17 @@ After authorized import and build, run the following from the root with free por
 ~~~powershell
 .\.venv\Scripts\python.exe -m scripts.smoke --live
 ~~~
+
+## Data Ingestion
+
+Use the commands in LOCAL_SETUP.md. The private originals in data/raw are the only inputs. scripts/snapshot.sha256 records the four Phase 1 digests. A mismatch requires review. Dictionary mapping covers all 30 headers. Dry run validates CSV structure, dates, decimal values, nullable fields, keys, relationships, counts and hashes without opening PostgreSQL. Blank fields become NULL. Nonblank labels retain original spaces. No missing months are generated.
+
+One transaction compares all rows by source key, inserts only absent keys in BDM, outlet, billing, visit order and compares every typed value again before commit. This includes the five demonstration outlets, manager, visit and both June and July OA0595 values. Existing differences or unexpected keys abort the batch. Invalid rows report table and line only. Header or file failures stop the batch. Run one importer at a time. Repeat should report 8,878 unchanged and zero inserts. Verify mode uses a read-only transaction and checks full equality plus SQL counts for billing coverage, six positive months and missing coordinates. No staging tables, derived input, deletes, updates, private reject exports or automatic startup writes.
+
+The audited snapshot contains 12 staff, 820 outlets, 2,142 outlet-months and 5,904 visits. The user approved the development Neon import. PostgreSQL counts and typed fields matched. Replay inserted zero rows.
+
+## Account Provisioning
+
+No BDM account provisioning is needed. Leave any existing accounts unchanged. Use [the local demo command](../README.md) to enable the profile selector.
+
+The configured assessment database already has one manager. On an empty authorized installation only, after applying migration 0004 with separate approval, run `python -m scripts.auth_admin manager` in a private terminal. The helper accepts a username and hidden password, stores the Argon2id hash and refuses another manager. Choose a unique strong password. Never publish credentials. The previous bulk BDM provisioning command is obsolete for this assessment.

@@ -1,4 +1,4 @@
-﻿# RetailTrace delivery plan
+# RetailTrace delivery plan
 
 TASK.md §4 estimates eight hours. The user allows more time for reliability and UX through Dec 28 night, 2026. Dates are flexible milestones.
 
@@ -17,11 +17,11 @@ TASK.md §4 estimates eight hours. The user allows more time for reliability and
 |10 Demo and submission|28–29|Pending|Prepare script and video showing source, BDM flow, owner view, architecture, exclusions and future improvements. Verify and submit with approval|
 ## Phase 1 acceptance · completed Dec 25
 
-- [x] All four sources audited and hashes unchanged. See docs/DATA_ANALYSIS.md and docs/DATA_DICTIONARY.md.
+- [x] All four sources audited and hashes unchanged. See docs/DATA_ANALYSIS.md and docs/DATA_ANALYSIS.md#data-dictionary.
 - [x] Review assignment conflicts, missing months, adjacent outlets, temporal assumptions, checklists and evidence limitations in docs/BUSINESS_RULES.md.
-- [x] Conceptual PostgreSQL model and two scenarios in docs/DATABASE_DESIGN.md and docs/DEMO_SCENARIOS.md.
-- [x] Five tests passed including snapshot and scoring verification. Reproduction commands in AI-USAGE.md.
-- [x] Phase 2 accepted by supervisor per user. Phase 3 authorized and implemented. See docs/PHASE_3.md. Original email remains outstanding. Supervisor approved Phase 4 per the user. User reports Phase 4 approved for progression. Phase 5 profile and preparation implemented and verified read-only on Neon. All 84 tests and five browser widths passed. See docs/PHASE_5.md for verification status. User reports Phase 5 approved for progression. Phase 6 guided visits, location details, evidence, answers and follow-ups implemented. Neon migration 0003, 118 tests and one linked demo verified. See docs/PHASE_6.md for approval and verification status. Stop before Phase 7 for supervisor review.
+- [x] Conceptual PostgreSQL model documented in docs/DATABASE_DESIGN.md.
+- [x] Five tests passed including snapshot and scoring verification. Results summarized in AI-USAGE.md.
+- [x] Phase 2 accepted by supervisor per user. Phase 3 authorized and implemented. See AI-USAGE.md. Original email remains outstanding. Supervisor approved Phase 4 per the user. User reports Phase 4 approved for progression. Phase 5 profile and preparation implemented and verified read-only on Neon. All 84 tests and five browser widths passed. See AI-USAGE.md for verification status. User reports Phase 5 approved for progression. Phase 6 guided visits, location details, evidence, answers and follow-ups implemented. Neon migration 0003, 118 tests and one linked demo verified. See AI-USAGE.md for the implementation summary. Stop before Phase 7 for supervisor review.
 
 ## Phase 0 progress
 
@@ -45,7 +45,7 @@ The first column describes TASK.md. The implementation choices and tests in the 
 | §2 · Vary checklists by outlet type, maximum five items each. | 6 · Test distinct type-specific wording. Cover performance, blockers, distributor support and agreed action, collections, and next order obtained or requirements within five prompts total. |
 | §3 · Assess whether visits occurred and identify the counter even for neighboring outlets. Location alone is insufficient. | 6–7 · Test adjacent counters, mismatched identity, denied location and simulated evidence. Show evidence limits and unresolved identity to the owner. |
 | §3 · Show what was discussed and what actions resulted. | 6–7 · Trace a saved conversation and follow-up actions to the outlet, visit and BDM without duplicate reporting. |
- 
+
 ## Phase 10 submission checklist (TASK.md §§6–8)
 
 - [ ] Prepare GitHub source repository link. Obtain approval before pushing, publishing or sending anything.
@@ -59,16 +59,16 @@ The first column describes TASK.md. The implementation choices and tests in the 
 ### Phase 6 navigation and schedule review
 - Field Visits now opens on category-specific priorities. Scheduled and active work, outlet intelligence, guided sessions, visit history and follow-ups share the selected BDM.
 - Outlet Visit Planner separates drafting from persisted weekly schedules. Keep the existing confirmation and revision safeguards.
-- See [Phase 6 results](docs/PHASE_6.md) for verification and limitations. Management Overview remains deferred. The original assessment email still needs independent review before submission.
+- See [Phase 6 results](AI-USAGE.md) for verification and limitations. Management Overview remains deferred. The original assessment email still needs independent review before submission.
 
 ### Phase 7 · management review
-Implemented local read-only reporting at /management. See [Phase 7 verification](docs/PHASE_7.md). Supervisor review is pending. Keep the original assessment email check, clean startup timing, README, demo recording and authorized submission as separate delivery tasks. Do not start Phase 8 automatically.
+Implemented local read-only reporting at /management. See [Phase 7 verification](AI-USAGE.md). Supervisor review is pending. Keep the original assessment email check, clean startup timing, README, demo recording and authorized submission as separate delivery tasks. Do not start Phase 8 automatically.
 
 ## Phase 7.1
-Role separation is a project choice. See docs/PHASE_7_1.md. Hold Phase 8 for review.
+Role separation is a project choice. See AI-USAGE.md. Hold Phase 8 for review.
 
 ## Hybrid assessment revision
 Hybrid selection supersedes BDM provisioning. Keep the assessment private and stop at Phase 7.1.
 ## Phase 9
-The user reported manual UI testing. Freeze features and use the local assessment launcher for review. See docs/PHASE_9.md and docs/SUBMISSION_CHECKLIST.md. Deadline 29 December 2026 at 18:30 IST. Hold submission for supervisor review.
+The user reported manual UI testing. Freeze features and use the local assessment launcher for review. See docs/PHASE_9.md and the Phase 10 checklist above. Deadline 29 December 2026 at 18:30 IST. Hold submission for supervisor review.
 Hosted assessment revision prepared for manual push. Check direct BDM selection and manager role separation before submission.

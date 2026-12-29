@@ -1,4 +1,4 @@
-﻿# RetailTrace architecture
+# RetailTrace architecture
 
 ## Phase 9 deployed shape
 
@@ -107,7 +107,7 @@ The existing read routes still use the source tables. The planning package separ
 
 ## Phase 5
 
-React Router in App.tsx matches /outlets/:outletCode. OutletLink carries week and origin. Profile.tsx loads Recharts on demand and composes the existing plan state with the profile GET. FastAPI recommendations.py calls intelligence.py for Pydantic assembly. priority_repository.py batches town evidence and the selected timeline. priority_service.calculate and domain/priority.py own scoring. domain/preparation.py owns the versioned questions. See [query details](OUTLET_INTELLIGENCE.md). No schema changes.
+React Router in App.tsx matches /outlets/:outletCode. OutletLink carries week and origin. Profile.tsx loads Recharts on demand and composes the existing plan state with the profile GET. FastAPI recommendations.py calls intelligence.py for Pydantic assembly. priority_repository.py batches town evidence and the selected timeline. priority_service.calculate and domain/priority.py own scoring. domain/preparation.py owns the versioned questions. See [query details](GUIDED_VISITS.md#outlet-intelligence). No schema changes.
 
 ## Phase 6
 
@@ -118,10 +118,10 @@ App.tsx routes /visits/{outletCode}, /visits/{uuid} and /followups to VisitLinks
 FieldVisits.tsx composes existing recommendation, plan and application history types. schedule.ts handles date grouping and denominators. The client reads successive API pages to cover the selected territory and all persisted weeks before filtering, then displays six priority cards or saved weeks at a time. This suits the current territory sizes. For large archives, move filters and summary aggregation to the server. Active evidence progress needs a single detail request because only one session may be active. VisitLinks.tsx delegates all submissions to the existing session endpoints. No schema or policy changes.
 
 ## Phase 7 management reporting
-The lazy React management workspace reads a FastAPI GET route. Pydantic validates query filters. The repository opens the same read-only repeatable snapshot used by policy 3.0 and batches historical visitor counts, staff, plans, stops, sessions and actions. The reporting service scopes and aggregates those records before paging. Weekly stops are grouped by both BDM and week. No new persistent objects, background jobs or external services. See [management metrics](MANAGEMENT_METRICS.md).
+The lazy React management workspace reads a FastAPI GET route. Pydantic validates query filters. The repository opens the same read-only repeatable snapshot used by policy 3.0 and batches historical visitor counts, staff, plans, stops, sessions and actions. The reporting service scopes and aggregates those records before paging. Weekly stops are grouped by both BDM and week. No new persistent objects, background jobs or external services. See [management metrics](BUSINESS_RULES.md#management-metrics).
 
 ## Phase 7.1
-The login gate restores an HTTP-only cookie session. Vite proxies /api. Business routers require account scope. See AUTHENTICATION.md and RBAC.md.
+The login gate restores an HTTP-only cookie session. Vite proxies /api. Business routers require account scope. See AUTHENTICATION.md and AUTHENTICATION.md#rbac.
 
 ## Hybrid assessment revision
 Hybrid access uses a bounded single-worker registry for local BDM sessions. Manager sessions remain in PostgreSQL. See AUTHENTICATION.md. No schema change.

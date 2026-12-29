@@ -57,11 +57,11 @@ React, Vite, TypeScript, Tailwind, Lucide and Recharts build into frontend/dist.
 
 Use [.env.example](.env.example) for the supported settings. Keep API_PREFIX=/api/v1. Remote DATABASE_URL requires the postgresql+psycopg scheme and TLS. CORS_ORIGINS is a JSON list of exact origins. Use [] locally for same-origin serving. BUSINESS_TIMEZONE is Asia/Kolkata. WEEK_START=0 means Monday and WEEKLY_CAPACITY defaults to 10. HISTORICAL_REFERENCE_DATE pins the analysis to July 31, 2026. VISIT_RADIUS and VISIT_ACCURACY default to 50 and 30 metres. OUTLET_TOKENS is a private JSON map of distinct counter codes, empty by default.
 
-Local demo selection grants real scoped write access to anyone on the machine. Tokens live in one worker and disappear on restart. Production selection requires the explicit Render assessment configuration. Managers use Argon2id password checks and revocable database sessions. Cookies are HTTP-only, SameSite strict and secure in production. Eight-hour session lifetimes are in code. No signing key setting is required. See [access rules](docs/RBAC.md).
+Local demo selection grants real scoped write access to anyone on the machine. Tokens live in one worker and disappear on restart. Production selection requires the explicit Render assessment configuration. Managers use Argon2id password checks and revocable database sessions. Cookies are HTTP-only, SameSite strict and secure in production. Eight-hour session lifetimes are in code. No signing key setting is required. See [access rules](docs/AUTHENTICATION.md#rbac).
 
 ## Private data and first-time setup
 
-Prefer a supervised, authorized local demonstration. Never give evaluators the owner's Neon credentials. For an independent installation, obtain permission and supply the originals privately under data/raw or use evaluator-provided originals. An authorized administrator must provision a dedicated database role. Follow [local setup](docs/LOCAL_SETUP.md) and [ingestion](docs/DATA_INGESTION.md) for approved Alembic upgrade head, dry run, import and verification. Provision a manager separately via [account setup](docs/ACCOUNT_PROVISIONING.md). Never rerun provisioning on the existing installation. Share temporary access individually through an approved secure channel and revoke it after review.
+Prefer a supervised, authorized local demonstration. Never give evaluators the owner's Neon credentials. For an independent installation, obtain permission and supply the originals privately under data/raw or use evaluator-provided originals. An authorized administrator must provision a dedicated database role. Follow [local setup](docs/LOCAL_SETUP.md) and [ingestion](docs/LOCAL_SETUP.md#data-ingestion) for approved Alembic upgrade head, dry run, import and verification. Provision a manager separately via [account setup](docs/LOCAL_SETUP.md#account-provisioning). Never rerun provisioning on the existing installation. Share temporary access individually through an approved secure channel and revoke it after review.
 
 | Private source | Rows | Use |
 |---|---:|---|
@@ -74,7 +74,7 @@ Prefer a supervised, authorized local demonstration. Never give evaluators the o
 
 Town and visit history suggest territory ownership. Ambiguity is retained. Recovery ranks observed declines and coverage ranks contact opportunities separately within territory. Compare July with June where both observations exist. Missing billing is unknown. Historical scores stay separate from current activity. See [scoring policy](docs/PRIORITY_ENGINE.md).
 
-The device reports a single location and accuracy. The server timestamps evidence and calculates proximity. A BDM-reported landmark supplies context. Counter-specific codes help distinguish shops but can be shared. Neither proximity nor a matching code proves a conversation. Simulated evidence is labelled. Collections discussions and order intent record outcomes without settling payments or fulfilling orders. See [verification](docs/VISIT_VERIFICATION.md).
+The device reports a single location and accuracy. The server timestamps evidence and calculates proximity. A BDM-reported landmark supplies context. Counter-specific codes help distinguish shops but can be shared. Neither proximity nor a matching code proves a conversation. Simulated evidence is labelled. Collections discussions and order intent record outcomes without settling payments or fulfilling orders. See [verification](docs/GUIDED_VISITS.md#visit-verification).
 
 ## Scope and next steps
 
@@ -82,4 +82,4 @@ The controlled demo omits individual production BDM authentication and complex h
 
 ## Verification
 
-The Phase 9 suite passed 144 tests including the approved original database comparison. Run `python -m pytest -q` in the activated environment with private inputs. The database test requires separate opt-in. Run `ruff check`, `python -m pip check` and `npm.cmd --prefix frontend run build` for lint, dependency, TypeScript and production checks. See [Phase 9](docs/PHASE_9.md), [submission checklist](docs/SUBMISSION_CHECKLIST.md) and [AI usage](AI-USAGE.md).
+The Phase 9 suite passed 144 tests including the approved original database comparison. Run `python -m pytest -q` in the activated environment with private inputs. The database test requires separate opt-in. Run `ruff check`, `python -m pip check` and `npm.cmd --prefix frontend run build` for lint, dependency, TypeScript and production checks. See [Phase 9](docs/PHASE_9.md) and [AI usage](AI-USAGE.md).

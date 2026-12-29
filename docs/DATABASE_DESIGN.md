@@ -1,4 +1,4 @@
-﻿# PostgreSQL design
+# PostgreSQL design
 
 The verified development database runs Neon PostgreSQL 18.7. The optional local Compose profile targets 17. Phase 3 reads the existing four tables at revision 0001 through read-only snapshots. No persisted scores or schema changes.
 
@@ -70,7 +70,7 @@ Use synchronous pooled SQLAlchemy sessions per request with bound parameters. At
 
 ## Phase 2 implementation
 
-Revision 0001 freezes SQLAlchemy Core metadata in backend/app/schema_v1.py. A fresh schema gains four tables and Alembic's alembic_version.version_num for revision tracking. No destructive downgrade. No existing records are removed. See DATA_DICTIONARY.md for every column. The earlier 14-entity model remains a proposal.
+Revision 0001 freezes SQLAlchemy Core metadata in backend/app/schema_v1.py. A fresh schema gains four tables and Alembic's alembic_version.version_num for revision tracking. No destructive downgrade. No existing records are removed. See DATA_ANALYSIS.md#data-dictionary for every column. The earlier 14-entity model remains a proposal.
 
 - bdms uses bdm_code as primary key with a territory index.
 - outlets uses outlet_code as primary key. Indexed reporting_town is the only additional business-table column. It applies Phase 1 casing and aliases to support territory comparisons while retaining town. Coordinates are exact NUMERIC with range checks. Credit terms remain raw text.
@@ -123,7 +123,7 @@ Outlet lookup index plus two partial unique indexes enforce one active visit per
 | status | Open, completed or cancelled text for independent progress |
 | created_at, closed_at | TIMESTAMPTZ events with null closure only for open actions |
 
-Follow-ups have their own table because they can change after the visit locks. See [transaction rules](GUIDED_VISITS.md) and [location semantics](VISIT_VERIFICATION.md).
+Follow-ups have their own table because they can change after the visit locks. See [transaction rules](GUIDED_VISITS.md) and [location semantics](GUIDED_VISITS.md#visit-verification).
 
 ## Phase 7.1
 0004 adds app_users with UUID primary key, unique normalized username, Argon2id hash, active flag, role and timestamps. BDM accounts require a unique bdms foreign key. Managers require a null mapping. auth_sessions has a digest primary key, indexed user FK, creation, indexed expiry after creation and optional revocation timestamps.

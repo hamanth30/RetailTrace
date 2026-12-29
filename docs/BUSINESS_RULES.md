@@ -1,4 +1,4 @@
-﻿# BDM workflow rules · proposals for validation
+# BDM workflow rules · proposals for validation
 
 TASK.md supplies the five conversation goals, limit of five, type variation and need for evidence beyond location. Parameters, labels and actions below are design choices.
 
@@ -26,7 +26,7 @@ Prefer an effective dated explicit assignment. None supplied. Propose a unique n
 
 ## Implemented recommendations
 
-Policy 3.0 uses separate recovery and coverage queues. See PRIORITY_ENGINE.md for formulas and SCORING_VALIDATION.md for the full historical replay. Missing billing cannot establish loss. Confirm ambiguous assignments independently of score.
+Policy 3.0 uses separate recovery and coverage queues. See PRIORITY_ENGINE.md for formulas and PRIORITY_ENGINE.md#scoring-validation for the full historical replay. Missing billing cannot establish loss. Confirm ambiguous assignments independently of score.
 
 ## Phase 1 prototype retained for comparison
 
@@ -89,15 +89,103 @@ Scope to selected week and BDM. Freeze plan and eligible priority list at planni
 
 ## Implemented Phase 4 planning rules
 
-See BEAT_PLANNER.md. The selected week runs independently from the historical reference date. One explicit confirmation saves a full revision. One outlet per week, manual order, no required coordinates. Grouping uses normalized reporting town filters. Hold status checks and later visit outcomes are outside the current planner. Policy 3.0 remains unchanged. All six explicit current zeros with positive history are already within the 136 recovery cases. All four High recovery candidates are Mobile Specialists, a calibration concern for review.
+See BUSINESS_RULES.md#beat-planner. The selected week runs independently from the historical reference date. One explicit confirmation saves a full revision. One outlet per week, manual order, no required coordinates. Grouping uses normalized reporting town filters. Hold status checks and later visit outcomes are outside the current planner. Policy 3.0 remains unchanged. All six explicit current zeros with positive history are already within the 136 recovery cases. All four High recovery candidates are Mobile Specialists, a calibration concern for review.
 
 ## Phase 5
 
-Use policy 3.0 unchanged. A missing month breaks the chart line. Zero remains observed. A zero baseline suppresses percentages. Recency and preparation use the July 31 historical anchor. A gap over 30 days adds a discussion cue without changing priority. [Five prompts per channel](CONVERSATION_PREPARATION.md) guide the conversation. Plans and historical logs remain separate.
+Use policy 3.0 unchanged. A missing month breaks the chart line. Zero remains observed. A zero baseline suppresses percentages. Recency and preparation use the July 31 historical anchor. A gap over 30 days adds a discussion cue without changing priority. [Five prompts per channel](GUIDED_VISITS.md#conversation-preparation) guide the conversation. Plans and historical logs remain separate.
 
 ## Phase 6
 
-A visit represents a BDM report. Completion requires explicit discussion outcomes and a reason for incomplete or conflicting evidence. Location, identity and landmark statements are distinct. Demonstrations stay labelled at every stage. See [evidence classification](VISIT_VERIFICATION.md) and [follow-up rules](FOLLOWUPS.md).
+A visit represents a BDM report. Completion requires explicit discussion outcomes and a reason for incomplete or conflicting evidence. Location, identity and landmark statements are distinct. Demonstrations stay labelled at every stage. See [evidence classification](GUIDED_VISITS.md#visit-verification) and [follow-up rules](GUIDED_VISITS.md#followups).
 
 ## Management visibility
-Use [management metrics](MANAGEMENT_METRICS.md). Keep historical billing, candidate priorities and recorded historical visits independent from application sessions. Use completed structured responses for outcomes. Show evidence limitations and saved drafts separately. Exclude cancellations from scheduled completion denominators. No manager action changes the source records.
+Use [management metrics](BUSINESS_RULES.md#management-metrics). Keep historical billing, candidate priorities and recorded historical visits independent from application sessions. Use completed structured responses for outcomes. Show evidence limitations and saved drafts separately. Exclude cancellations from scheduled completion denominators. No manager action changes the source records.
+
+## Beat Planner
+
+## One week at a time
+
+Select a demo BDM, then use the arrows or date picker to choose a week. The service returns today's date in Asia/Kolkata. WEEK_START defaults to 0 (Monday, through Sunday) and WEEKLY_CAPACITY defaults to 10. Both are demonstration settings. Keep the start day consistent across clients and deployments to avoid shifting existing weekly keys. Historical scores use the separate 31 July 2026 anchor. Currency and closure of July remain unconfirmed.
+
+Choose one queue, inspect reasons, add a date and optional note, or browse all eligible outlets. Filters are exact for normalized town, type, priority and assignment. The server applies case-insensitive name or code search to the whole territory before paging. The directory combines queues in category blocks using the existing ranks. A town match is only a suggestion. Ambiguous visits require explicit review before save. No coordinate check is required. The original extract has 108 incomplete locations and no historical GPS. Planning groups dates, shows towns and provides manual ordering without road routing.
+
+## Lifecycle
+
+~~~mermaid
+flowchart TD
+  Read[Load BDM and week] --> Draft[Edit in memory]
+  Draft --> Review[Review dates and capacity]
+  Review --> Draft
+  Review --> Confirm[Explicit save confirmation]
+  Confirm --> Transaction[Validate and save entire week]
+  Transaction --> Saved[Confirmed revision]
+  Transaction --> Conflict[Reject stale or invalid edits]
+  Conflict --> Draft
+  Saved --> Draft
+~~~
+
+Revision zero denotes an unsaved week. There is no draft table. Switching identity, week or closing the page prompts if dirty. Navigation within the workspace retains the draft. No outlet data, notes or drafts are saved in browser storage. Only the selected manager code persists. The BDM selector is a filter without authentication. Do not expose the application publicly.
+
+A saved plan remains editable. One outlet per BDM-week is the current business assumption. A second planned stop in that week is unsupported, including after cancellation. Schedule another week or move the original before cancelling. Revisit this rule if intentional repeat visits become a requirement. Unsaved rows can be removed. Persisted rows must be retained. An active item may be rescheduled within its week or cancelled with a reason. Cancelled items are terminal, remain visible and release capacity. Reordering is independent of dates and uses buttons. No planning transition creates a completed visit.
+
+Capacity counts planned and rescheduled items only. Negative remaining means the target is exceeded. It requires explicit override and never autofills. An above-target acknowledgment and ambiguous-territory acknowledgment apply to the current submission only. Neither changes the underlying business data.
+
+## Persistence
+
+The composite key (bdm_code, week) prevents duplicate headers. One PUT includes all items. Each save compares the client's revision with the current revision. A stale retry returns 409 rather than appending items. Concurrent creates have the same primary key. Updates compare the expected revision in the UPDATE predicate. The header and item operations share one repeatable-read transaction. Database uniqueness and serialization conflicts return 409. Exceptions trigger transaction rollback. Reordering uses a deferred unique position constraint so a swap may pass through a temporary collision.
+
+On an uncertain save result reload before retrying. A network timeout may occur after a commit. Discard and reload abandons local changes, so copy necessary notes privately first. A failed save keeps edits in memory. Status changes record prior and new dates, reason and UTC event time in JSONB. The selection source is the user's entry path. View current historical rationale from the API. We do not freeze scores or copy full explanations. A changed scoring policy can therefore change the retrospective explanation.
+
+Schema execution and demonstration writes require separate approvals. No automatic migration, background saving, deletion or test database creation.
+
+## Linked visits
+
+Opening a planned or rescheduled stop can start a guided visit. The composite relationship preserves the original date and selection history. Completion increments the header revision and supplies a derived field or demo completion label. Capacity still counts the scheduled slot. Started, abandoned and cancelled stops never acquire completion through starting. Completed dates, notes and cancellation are locked. See [guided visits](GUIDED_VISITS.md).
+
+## User terminology and weekly totals
+
+**Visit Planner** is the user-facing name for the industry-standard **Beat Planning** functionality. The navigation label is Outlet Visit Planner. Technical identifiers, including /beat, beat_plans and beat_plan_items, remain stable.
+
+Saved Visit Plans uses /beat/saved. The period filter compares the inclusive seven-day range with today's IST date. The date filter accepts any day within the week. Only committed headers appear. Scheduled Visits counts all rows. Active excludes cancellations. Pending equals active minus completed. Rescheduled is a subset of active rows with rescheduled status. Each item counts once. Remaining target slots equal target minus active, with excess shown separately. Weekly Visit Target measures active divided by target. Visit Progress measures completed divided by active and shows an empty state when there are no active slots. Demo completions are labelled.
+
+## Management Overview
+
+Sign in as manager at /login. The manager shell opens /management. Use report filters for BDM scope. Keep the assessment service private.
+
+## Reviewing a week
+
+1. In **Executive Overview**, compare historical billing observations with the previous month. Read the missing count alongside the value. Expand the territory and outlet type breakdown for the latest historical month.
+2. Choose a recovery or coverage priority band and choose unaddressed to find candidates without a qualifying scheduled slot or matching completion. Each rank is local to its territory and category.
+3. In **BDM Activity**, inspect a manager. Expand **View saved plan** for weekly detail. Select **Review completion** to open the linked visit in its actual mode. This clears visit dates, evidence and type constraints to show that specific scheduled completion. Use browser Back to restore the previous report. Management cannot edit the schedule.
+4. In **Visit Evidence**, compare server times, accuracy, distance, potential overlap, reported landmarks, identity result and any limitations. Expand the conversation for the saved responses. Active drafts are labelled and excluded from outcome totals.
+5. In **Business Insights**, choose a reported outcome to see the supporting completed sessions. Open the conversation to inspect notes. There is no automated interpretation of free text.
+6. In **Follow-up Monitoring**, choose status and due date. Review the originating session. The action description is available, but the visit workflow collects no separate action category. Only the BDM workflow can close an action.
+
+## Filter behavior
+
+Report filters collapse on narrow screens. Choose field or demo explicitly. BDM and territory intersect. Outlet type applies to outlets, historical event counts and sessions. Planning week scopes full plans and linked sessions. Start dates are inclusive in Asia/Kolkata. Live status, linkage and evidence filters also scope associated actions. Due date and task status narrow action rows while header counts describe all actions for matching visits. Band, priority coverage and topic filters narrow supporting records. The historical baseline stays fixed regardless of session filters. Full weekly plan cards always show both modes, including the number of demo completions.
+
+Reset filters restores field mode on the current tab. Empty states reflect the active filters. A failed request offers Retry. No new plans, visits or tasks are created by opening these reports.
+
+See [metric definitions](BUSINESS_RULES.md#management-metrics), [API](API_REFERENCE.md) and [verification](../AI-USAGE.md).
+
+## Management Metrics
+
+## Source snapshot
+
+The historical reference is 31 July 2026. The original master contains 12 BDMs and 820 distinct outlet codes. A unique normalized reporting town proposes a candidate BDM. Conflicting visit history can make that assignment ambiguous. These labels convey uncertainty and grant no permissions. Count distinct codes for organization totals. Within a BDM filter, candidates and billing use the inferred territory. Imported visits use the actual recorded visitor, including cross-territory visits. Unique counts by manager can overlap.
+
+Billing covers February through July 2026. Recorded counts unique outlet-month observations. Positive and zero test the observed value separately. Missing equals scoped candidates less recorded observations. Without positive includes missing observations. Sum recorded units and values only. Show unavailable totals for empty monthly samples. The latest comparison subtracts the previous month's observed total, without assuming equal panels or a closed month. Territory and type breakdowns use the latest historical month. Currency, collections, profit and receivables are unknown.
+
+Historical visits cover May through July 2026. Count source rows and distinct visited codes separately. The historical snapshot feeds unchanged policy 3.0. Recovery and coverage bands are counted separately. Rank remains local to candidate BDM and category. Assignment flags remain visible. Scheduled coverage is the set of outlets with a non-cancelled item in scope. Completed coverage is the set with a completed session matching mode and visit filters. Unaddressed excludes their union. These two coverage counts can overlap. High-priority coverage per BDM counts completed high candidates over all high candidates.
+
+## Application activity
+
+- Started counts matching sessions including active, abandoned and completed. Status counts partition starts. A week link means planned. Separate unplanned and demo flags have independent meanings. Start dates use server timestamps converted to IST. End minus start yields elapsed seconds when available.
+- A review flag means incomplete or conflicting evidence or possible location overlap. It preserves the saved classification. A demo with simulated signals stays simulated. No GPS reading, identity label or landmark proves a conversation. [Evidence limitations](GUIDED_VISITS.md#visit-verification) apply.
+- Each completed session contributes one outcome per saved topic. Not discussed, unknown and not applicable keep their original meaning. Active and abandoned drafts contribute none. Topics are performance, blockers, support, collections and order. No pricing, stock or demand counts are derived from prose.
+- A follow-up is an issued action linked to its session. Count open, completed and cancelled separately. Overdue is the subset of open actions with due date strictly before today in IST. Today is still on time.
+- Scheduled counts all persisted items. Active slots exclude cancelled items. Each rescheduled slot counts once in its current state. Target use equals active slots divided by capacity. Remaining equals capacity minus active, with excess shown separately. Completed slots require a completed session matching BDM, outlet and week. Demos are included and counted explicitly. Pending equals active minus completed. Completion rate equals completed divided by active. With no active slots the rate is unavailable. No unplanned session changes that rate.
+
+Reports use one read-only repeatable-read snapshot per request. A refresh can reflect later changes. See [Phase 7 results](../AI-USAGE.md) for the implementation summary.

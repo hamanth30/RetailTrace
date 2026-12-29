@@ -89,7 +89,7 @@ Selected response fields after that save
 {"status":"active","revision":2,"demo":true,"classification":"Demonstration incomplete","landmark_text":"Demo landmark","location_description":"Demo entrance"}
 ```
 
-Field location requires outcome device, latitude, longitude, positive accuracy in metres and timezone-aware captured_at. Error outcomes denied, unavailable, timeout, unsupported and insecure omit coordinates. Only demonstration accepts simulated. Complete requires all five question IDs and any necessary reason. Save evidence before completion. See [limits and formulas](VISIT_VERIFICATION.md).
+Field location requires outcome device, latitude, longitude, positive accuracy in metres and timezone-aware captured_at. Error outcomes denied, unavailable, timeout, unsupported and insecure omit coordinates. Only demonstration accepts simulated. Complete requires all five question IDs and any necessary reason. Save evidence before completion. See [limits and formulas](GUIDED_VISITS.md#visit-verification).
 
 The plan GET adds nullable completion (demo or field). Errors include 403 for a rejected origin, 404 for absent or out-of-scope resources, 409 for concurrent state changes, 413 for unsupported size, 415 for unsupported content type, 422 for invalid data and 503 for unavailable storage.
 
@@ -122,10 +122,10 @@ Example GET `/api/v1/management/overview?view=activity&bdm=BDM009&week=2026-12-2
 {"scheduled":2,"active":1,"remaining":9,"completed":1,"demos":1,"pending":0,"cancelled":1,"rescheduled":0}
 ```
 
-See [management guide](MANAGEMENT_OVERVIEW.md) for filter scopes.
+See [management guide](BUSINESS_RULES.md#management-overview) for filter scopes.
 
 ## Phase 7.1
-Earlier business examples require sign-in. JSON POST auth/login accepts username and password. GET auth/me returns user_id, username, display_name, role, bdm_code and territory. POST auth/logout accepts an empty JSON object. Use X-RetailTrace with value 1 on mutations. Throttling returns 429. See RBAC.md.
+Earlier business examples require sign-in. JSON POST auth/login accepts username and password. GET auth/me returns user_id, username, display_name, role, bdm_code and territory. POST auth/logout accepts an empty JSON object. Use X-RetailTrace with value 1 on mutations. Throttling returns 429. See AUTHENTICATION.md#rbac.
 
 ## Hybrid assessment revision
 GET /api/v1/auth/profiles returns the source directory limited to bdm_code, name and territory or [] when disabled. POST /api/v1/auth/demo accepts only bdm_code with the existing JSON and CSRF requirements. Unknown code returns 404, disabled mode 403, extra role input 422. Use auth/me and auth/logout for both modes.
