@@ -49,7 +49,7 @@ export function Gate({
           list(rows);
           if (!rows.length)
             say(
-              "BDM access is off or no profiles are available. Check the local demo setting and restart the API.",
+              "BDM access is off or no profiles are available. Contact the assessment organizer.",
             );
         }
       })
@@ -193,7 +193,7 @@ export function Gate({
                 </select>
               </label>
               <small>
-                For local assessment only. Selecting a profile does not verify
+                For assessment only. Selecting a profile does not verify
                 identity.
               </small>
               {message && <p role="alert">{message}</p>}

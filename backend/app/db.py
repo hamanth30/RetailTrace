@@ -33,7 +33,15 @@ class Settings(BaseSettings):
         return values
 
     app_env: Literal["development", "test", "production"] = "development"
-    assessment_demo: bool=False
+    assessment_demo: bool = False
+    render_external_hostname: str | None = None
+
+    @property
+    def hosted_origin(self):
+        if self.render_external_hostname:
+            return "https://" + self.render_external_hostname
+        return None
+
     api_prefix: str = Field("/api/v1", pattern=r"^(/[a-zA-Z0-9_-]+)+$")
     cors_origins: list[str] = ["http://127.0.0.1:5173", "http://localhost:5173"]
     business_timezone: Literal["Asia/Kolkata"] = "Asia/Kolkata"

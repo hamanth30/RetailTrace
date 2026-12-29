@@ -108,6 +108,8 @@ class DemoSessions:
 
 def enabled(request):
     cfg = request.app.state.settings
+    if cfg.hosted_origin:
+        return cfg.assessment_demo and cfg.app_env == "production"
     return (
         cfg.assessment_demo
         and cfg.app_env != "production"
@@ -153,7 +155,8 @@ def demo(request: Request, response: Response, body: Selection):
         "demo_" + token,
         httponly=True,
         samesite="strict",
-        secure=request.url.scheme == "https",
+        secure=request.app.state.settings.app_env == "production"
+        or request.url.scheme == "https",
         path=request.app.state.settings.api_prefix,
         max_age=28800,
     )

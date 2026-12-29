@@ -137,6 +137,14 @@ def history(outlet_code: OCode, db: DB, page: Paging) -> list[Visit]:
 
 
 def create_app(settings: Settings):
+    hosted = settings.hosted_origin
+    if hosted:
+        if settings.app_env != "production":
+            raise RuntimeError("Render requires production mode")
+        if not settings.database_url or settings.api_prefix != "/api/v1":
+            raise RuntimeError("Check DATABASE_URL and API_PREFIX")
+    origins = [hosted] if hosted else settings.cors_origins
+
     @asynccontextmanager
     async def lifespan(app):
         app.state.engine = engine_for(settings) if settings.database_url else None
@@ -147,7 +155,7 @@ def create_app(settings: Settings):
                 app.state.engine.dispose()
 
     api = FastAPI(title="RetailTrace", lifespan=lifespan, openapi_url=None)
-    api.state.demo=auth.DemoSessions()
+    api.state.demo = auth.DemoSessions()
     api.state.throttle = auth.Throttle()
 
     @api.exception_handler(RequestValidationError)
@@ -156,6 +164,12 @@ def create_app(settings: Settings):
 
     @api.middleware("http")
     async def log_request(request: Request, call_next):
+        if (
+            hosted
+            and request.url.path != settings.api_prefix + "/health"
+            and request.url.hostname != settings.render_external_hostname
+        ):
+            return JSONResponse({"detail": "Unknown host"}, 400)
         try:
             if request.method in ("POST", "PUT", "PATCH"):
                 if request.headers.get("X-RetailTrace") != "1":
@@ -163,8 +177,8 @@ def create_app(settings: Settings):
                 origin = request.headers.get("origin")
                 if (
                     origin
-                    and origin not in settings.cors_origins
-                    and origin != str(request.base_url).rstrip("/")
+                    and origin not in origins
+                    and (hosted or origin != str(request.base_url).rstrip("/"))
                 ):
                     return JSONResponse({"detail": "Origin not allowed"}, 403)
                 if request.method != "PUT" or "/visits/" in request.url.path:
@@ -191,7 +205,7 @@ def create_app(settings: Settings):
 
     api.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.cors_origins,
+        allow_origins=origins,
         allow_methods=["GET", "PUT", "POST", "PATCH"],
         allow_credentials=True,
         allow_headers=["Content-Type", "X-RetailTrace"],

@@ -251,12 +251,27 @@ def test_demo_disabled(enabled, env, host):
         )
 
 
-def test_demo_switch(monkeypatch):
+@pytest.mark.parametrize("hosted", [False, True])
+def test_demo_switch(monkeypatch, hosted):
     from scripts.import_data import bdms, load
 
     rows = list(load()[bdms].values())
     staff = [{k: r[k] for k in ("bdm_code", "name", "territory")} for r in rows]
-    app = create_app(Settings(database_url=None, assessment_demo=True))
+    options = {}
+    url = "https://assessment.onrender.com" if hosted else "http://localhost"
+    if hosted:
+        options = {
+            "app_env": "production",
+            "render_external_hostname": "assessment.onrender.com",
+        }
+    settings = Settings(database_url=None, assessment_demo=True, **options)
+    if hosted:
+        # No engine or external connection during the test.
+        monkeypatch.setattr("backend.app.main.engine_for", lambda _: MagicMock())
+        from pydantic import SecretStr
+
+        settings = settings.model_copy(update={"database_url": SecretStr("unused")})
+    app = create_app(settings)
     db = MagicMock()
     monkeypatch.setattr(auth, "Session", lambda *_: db)
 
@@ -274,8 +289,30 @@ def test_demo_switch(monkeypatch):
 
     db.__enter__.return_value.execute.side_effect = query
     with TestClient(
-        app, base_url="http://localhost", client=("127.0.0.1", 1234), headers=headers
+        app,
+        base_url=url,
+        client=("192.0.2.1" if hosted else "127.0.0.1", 1234),
+        headers=headers,
     ) as c:
+        if hosted:
+            assert c.get(root + "health").status_code == 200
+            assert c.get(root + "management/overview").status_code == 401
+            assert "www-authenticate" not in c.get(root + "auth/me").headers
+            assert (
+                c.get(
+                    root + "auth/profiles", headers={"Host": "other.invalid"}
+                ).status_code
+                == 400
+            )
+            assert (
+                c.post(
+                    root + "auth/demo",
+                    headers={"Origin": "https://other.invalid"},
+                    json={"bdm_code": "BDM009"},
+                ).status_code
+                == 403
+            )
+            c.headers["Origin"] = url
         assert len(c.get(root + "auth/profiles").json()) == 12
 
         def choose(code, **kw):
@@ -283,7 +320,10 @@ def test_demo_switch(monkeypatch):
 
         assert choose("BDM009", role="manager").status_code == 422
         assert choose("BDM999").status_code == 404
-        assert choose("BDM009").json()["role"] == "bdm"
+        response = choose("BDM009")
+        assert response.json()["role"] == "bdm"
+        if hosted:
+            assert "Secure" in response.headers["set-cookie"]
         first = c.cookies.get(auth.cookie)[5:]
         assert c.get(root + "auth/me").json()["bdm_code"] == "BDM009"
         assert c.get(root + "management/overview").status_code == 403
@@ -296,3 +336,21 @@ def test_demo_switch(monkeypatch):
         assert choose("BDM009").status_code == 200
         monkeypatch.setattr(auth, "monotonic", lambda: float("inf"))
         assert c.get(root + "auth/me").status_code == 401
+
+
+def test_render_demo_opt_in(monkeypatch):
+    from pydantic import SecretStr
+
+    monkeypatch.setattr("backend.app.main.engine_for", lambda _: MagicMock())
+    settings = Settings(
+        app_env="production",
+        assessment_demo=False,
+        render_external_hostname="assessment.onrender.com",
+    ).model_copy(update={"database_url": SecretStr("unused")})
+    with TestClient(
+        create_app(settings), base_url=settings.hosted_origin, headers=headers
+    ) as c:
+        assert c.get(root + "auth/profiles").json() == []
+        assert (
+            c.post(root + "auth/demo", json={"bdm_code": "BDM009"}).status_code == 403
+        )

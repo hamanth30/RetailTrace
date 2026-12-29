@@ -1,8 +1,12 @@
-﻿# RetailTrace
+# RetailTrace
 
 **Every outlet. Every visit. Every insight.**
 
 A distributor needs to understand which retailers need attention and what happened at each counter. Three adjacent shops can share the same GPS reading. RetailTrace combines billing trends, visit history, counter evidence and recorded conversations in a single field workflow. Managers can review the resulting actions without a second reporting form.
+
+## Hosted evaluator access
+
+Open the HTTPS link and select a BDM directly. Only Manager Login requires credentials. Anyone who discovers the URL can access any BDM profile and make persistent changes. See [Render setup](docs/PHASE_9.md#render-assessment).
 
 ## Quick start on Windows
 
@@ -53,7 +57,7 @@ React, Vite, TypeScript, Tailwind, Lucide and Recharts build into frontend/dist.
 
 Use [.env.example](.env.example) for the supported settings. Keep API_PREFIX=/api/v1. Remote DATABASE_URL requires the postgresql+psycopg scheme and TLS. CORS_ORIGINS is a JSON list of exact origins. Use [] locally for same-origin serving. BUSINESS_TIMEZONE is Asia/Kolkata. WEEK_START=0 means Monday and WEEKLY_CAPACITY defaults to 10. HISTORICAL_REFERENCE_DATE pins the analysis to July 31, 2026. VISIT_RADIUS and VISIT_ACCURACY default to 50 and 30 metres. OUTLET_TOKENS is a private JSON map of distinct counter codes, empty by default.
 
-Local demo selection grants real scoped write access to anyone on the machine. Tokens live in one worker and disappear on restart. Production disables selection. Managers use Argon2id password checks and revocable database sessions. Cookies are HTTP-only, SameSite strict and secure in production. Eight-hour session lifetimes are in code. No signing key setting is required. See [access rules](docs/RBAC.md).
+Local demo selection grants real scoped write access to anyone on the machine. Tokens live in one worker and disappear on restart. Production selection requires the explicit Render assessment configuration. Managers use Argon2id password checks and revocable database sessions. Cookies are HTTP-only, SameSite strict and secure in production. Eight-hour session lifetimes are in code. No signing key setting is required. See [access rules](docs/RBAC.md).
 
 ## Private data and first-time setup
 

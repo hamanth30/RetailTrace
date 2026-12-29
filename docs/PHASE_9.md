@@ -1,8 +1,8 @@
-﻿# Phase 9 delivery review
+# Phase 9 delivery review
 
 ## Recommended path
 
-Use the local Windows launcher for the full assessment on an authorized machine. No hosting account is needed. A public web service cannot provide the current loopback-only BDM experience. Treat the user-reported manual review as separate from automated checks. TASK.md is reconstructed and the original email was unavailable.
+Use the local Windows launcher for the full assessment on an authorized machine. No hosting account is needed. The optional Render assessment below extends the local workflow with direct BDM selection. Treat the user-reported manual review as separate from automated checks. TASK.md is reconstructed and the original email was unavailable.
 
 ## Package
 
@@ -18,17 +18,17 @@ Use the local Windows launcher for the full assessment on an authorized machine.
 
 The approved loopback probe uses `python start.py --smoke --port 18267` and exits after testing. It forces SQLAlchemy transactions read-only and uses a temporary in-memory selection. Health, readiness, compiled entry assets, workspace refresh paths, an unknown API path, 12 profiles, BDM009 selection, dashboard summary, OA0595 intelligence, schedules, visits, follow-ups and logout were checked. Management returned 401 before selection and 403 after. Automated guards cover read-only managers and disabled production demo access. Browser navigation and responsive captures are from [Phase 7.1](PHASE_7_1.md). No new device checks, live manager login or authenticated live management report in Phase 9.
 
-## Optional hosting proposal
+## Render assessment
 
-Render Docker Web Service is the simplest hosted shape. Railway could run the same image. A separate Vercel frontend would require additional origin and cookie configuration. No public service has been created.
+This revision supersedes earlier local-only deployment guidance for the assessment. The existing Dockerfile serves both workspaces. A single instance and one worker are required. No schema changes. Treat the deployed URL as public.
 
-1. First approve the data location and hosting costs, replace the weak manager password and agree on role access. Keep the complete demo local until verified individual BDM access is available. Private manager review requires an identity-aware gateway with named evaluator allowlisting and an origin that cannot be reached directly. A hidden URL is insufficient.
-2. Only after separate authorization, create a Render account, grant access to the reviewed repository alone and configure a Docker service at the repository root. Review plan charges before creating resources. Service creation may immediately deploy.
-3. Use the root Dockerfile, equivalent to `docker build -t retailtrace .`, and leave the start override empty. Its CMD runs `python -m uvicorn backend.app.serve:app --host 0.0.0.0 --port "$PORT" --no-access-log --no-proxy-headers`. Render normally provides PORT=10000. Use /api/v1/health for liveness. Check /api/v1/ready separately with database permission.
-4. Require HTTPS and production secure cookies. Set APP_ENV=production, ASSESSMENT_DEMO=false, API_PREFIX=/api/v1 and CORS_ORIGINS to a JSON array containing only the exact approved HTTPS browser origin because proxy headers are disabled. Inject an authorized restricted DATABASE_URL as a service secret. Keep field tokens private and omit them for manager-only review. Never upload the local .env or CSVs.
-5. Before release verify gateway denial, direct-origin denial, HTTPS, cookies, logout, role denials and manager reporting with separately approved session writes. Disable access after review.
+1. Push the reviewed changes manually to the connected branch before service creation. Verify the deployment commit. Use the repository root, Docker runtime, ./Dockerfile and the default Docker command. Set the HTTP health check to /api/v1/health.
+2. Set APP_ENV=production, ASSESSMENT_DEMO=true, API_PREFIX=/api/v1 and CORS_ORIGINS=[]. Keep DATABASE_URL private with TLS enabled. Render supplies PORT and RENDER_EXTERNAL_HOSTNAME. The app uses the exact onrender.com HTTPS origin, overriding manual origins. Custom domains are unsupported. Render terminates HTTPS and the app sets Secure cookies even on the internal HTTP hop.
+3. Open the service root in a private window. Check the dropdown, selection, refresh, management denial and Exit Demo. Manager Login requires separate credentials. Replace the weak manager password before deployment.
+4. The hosted demo is publicly accessible. Anyone can choose any BDM, read their data and make persistent changes. Use only approved sample data. Service restarts clear temporary BDM sessions but retain database activity.
+5. Disable ASSESSMENT_DEMO to turn off selection or suspend the service after evaluation. Health checks alone do not verify database connectivity.
 
-[Render Web Services](https://render.com/docs/web-services) documents port binding. [Free service limits](https://render.com/docs/free) include idle spin-down after 15 minutes and 750 shared instance hours per workspace per month. Cold starts, build and bandwidth limits, Neon usage and gateway costs may affect evaluation. Free public hosting alone does not supply the required access boundary.
+[Render Web Services](https://render.com/docs/web-services) documents port binding. [Free service limits](https://render.com/docs/free) include idle spin-down after 15 minutes and 750 shared instance hours per workspace per month. Cold starts, build and bandwidth limits, Neon usage may affect evaluation.
 
 ## Repository and submission
 
@@ -39,3 +39,4 @@ The owner should arrange approved private dataset access or a supervised run. Fo
 ### Measured local run
 
 The Python launcher finished the full smoke run in 402.8 seconds (6 minutes 43 seconds rounded), including npm ci, TypeScript, Vite, service startup, read-only checks and shutdown. The existing Python 3.12 environment, npm cache, private configuration and populated Neon database were available. This timing does not establish a clean checkout result.
+Hosted revision verification supersedes the earlier local-only scope. 145 tests passed, one live Neon check skipped. Ruff, pip check, TypeScript, Vite and a simulated hosted entry, asset and refresh check passed. The owner pushed the earlier package. Hosted changes require a new push. Docker build, Render service and live hosted sign-in remain unverified.

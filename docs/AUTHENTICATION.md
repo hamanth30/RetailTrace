@@ -15,3 +15,6 @@ Each success issues 32 random bytes encoded as a URL-safe opaque cookie. Only th
 The UI gates protected content, checks the session every minute, clears account state on 401 and notifies other tabs of login and logout. Refresh preserves authorized routes. Fresh sign-in goes to the assigned workspace. Save drafts before logging out. Authentication role and visit evidence mode are independent.
 
 Design references include the [OWASP session guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) and [argon2-cffi API](https://argon2-cffi.readthedocs.io/en/stable/api.html).
+## Hosted assessment exception
+
+On Render, APP_ENV=production and ASSESSMENT_DEMO=true enable public BDM selection on the assigned hostname. Manager access still requires credentials. See [operational limits](PHASE_9.md#render-assessment).
