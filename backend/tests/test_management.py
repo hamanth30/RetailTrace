@@ -4,7 +4,6 @@ from datetime import UTC, date, datetime
 from types import SimpleNamespace
 
 import pytest
-from fastapi.testclient import TestClient
 
 from backend.app.db import Settings, session
 from backend.app.main import create_app
@@ -20,6 +19,7 @@ from backend.app.management.service import (
     summary,
 )
 from backend.app.planning.models import Plan
+from backend.tests.business_client import TestClient
 from scripts.calibrate import DAY, local
 from scripts.import_data import bdms, billing, load, visits
 

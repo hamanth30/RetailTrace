@@ -47,14 +47,24 @@ export type Plan = {
   items: Stop[];
 };
 export type Config = { week_start: number; today: string; capacity: number };
-export const base =
-  import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000/api/v1";
+export const base = import.meta.env.VITE_API_BASE || "/api/v1";
+export async function secureFetch(url: string, init: RequestInit) {
+  const headers = new Headers(init.headers);
+  if (init.method && init.method !== "GET") headers.set("X-RetailTrace", "1");
+  const res = await fetch(url, {
+    ...init,
+    headers,
+    credentials: "same-origin",
+  });
+  if (res.status === 401) window.dispatchEvent(new Event("expired"));
+  return res;
+}
 export async function request<T>(
   path: string,
   signal: AbortSignal,
   body?: unknown,
 ): Promise<T> {
-  const res = await fetch(base + path, {
+  const res = await secureFetch(base + path, {
     signal,
     ...(body
       ? {

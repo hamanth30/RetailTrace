@@ -60,5 +60,6 @@ credentials*
 secrets*/
 logs/
 private/
+.private/
 rejected*/
 data/raw/

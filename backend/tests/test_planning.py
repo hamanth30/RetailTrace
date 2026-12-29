@@ -4,7 +4,6 @@ from datetime import date, timedelta
 from unittest.mock import MagicMock
 
 import pytest
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from backend.app.db import Settings, session
@@ -12,6 +11,7 @@ from backend.app.main import create_app
 from backend.app.planning import service
 from backend.app.planning.models import Edit, Plan, Save
 from backend.app.planning.rules import Conflict, RuleError, prepare, validate_week
+from backend.tests.business_client import TestClient
 from scripts.calibrate import local
 
 WEEK = date(2026, 12, 28)

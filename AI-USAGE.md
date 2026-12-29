@@ -93,3 +93,11 @@ Automated verification included 120 passing tests with a Starlette TestClient de
 Codex inspected the existing implementation and local Git metadata, implemented reporting, filters, drill-downs and tests, and ran the approved read-only checks. TypeScript caught a missing retry property on the lazy loading fallback. It now uses a status paragraph. An initial Playwright label was corrupted in the PowerShell text transfer. After correcting its encoding the follow-up test still timed out because the first text match was a hidden filter option. The check now targets the evidence card and compares its session identifier with the selected link. The first mobile capture also showed clipped mode text. Shortened the label and made filters collapsible.
 
 Automated verification passed 131 tests, Ruff, the production build, five-width Edge navigation and before/after comparisons. Codex inspected masked captures. No independent human review, production authorization review or submission occurred. The original assessment email remains unavailable.
+
+## Phase 7.1
+Codex implemented and tested role separation. TypeScript caught a duplicated shell fragment and pytest caught an invalid SQLAlchemy table reference. Both were corrected. Edge showed an immediate logout after login because the tab received its own broadcast from a second channel. Reusing the listening channel fixed the offline flow. Human and live review remain pending.
+
+## Hybrid assessment revision
+Codex revised the selector, role gates, temporary sessions, tests and docs. The first harness edit referenced an undefined file writer. Reapplied it with Path.write_text and reran checks. Live login writes remain excluded.
+
+The initial login implementation opened manager credentials automatically when profiles were unavailable. After the user reported this, the assistant removed both automatic transitions, added a project introduction and tested the selector and manager switch in Edge. Offline checks covered empty and failed profile responses. Human review is pending.

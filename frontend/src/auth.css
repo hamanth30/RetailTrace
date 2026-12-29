@@ -1,0 +1,132 @@
+.portal {
+  background:
+    radial-gradient(ellipse at 12% 5%, #117c75, transparent 65%),
+    linear-gradient(135deg, #103949, #0b1c31);
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.portal form {
+  width: min(400px, 100%);
+  padding: 30px;
+  gap: 16px;
+}
+.portal label {
+  display: grid;
+  gap: 6px;
+}
+.portal input {
+  min-width: 0;
+  width: 100%;
+}
+.portal h1 {
+  margin-top: 14px;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.account button {
+  padding: 6px;
+}
+@media (max-width: 650px) {
+  header:has(.account) .brand {
+    display: none;
+  }
+  .account {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+@media (min-width: 1000px) {
+  .manager .mg-tabs {
+    display: none;
+  }
+}
+@media (max-width: 999px) {
+  .manager aside {
+    display: none;
+  }
+}
+
+.manager .mg-tabs button:last-child {
+  grid-column: auto;
+}
+.manager .mg > .row:first-child > label {
+  min-width: 126px;
+}
+
+.portal select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+.portal .link {
+  min-height: 44px;
+  padding: 4px;
+}
+.portal .link:hover {
+  text-decoration: underline;
+}
+.portal :focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 3px;
+}
+.portal label,
+.portal form {
+  min-width: 0;
+}
+
+.portal .panel {
+  width: min(460px, 100%);
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 22px 70px #03152466;
+  gap: 14px;
+  padding: clamp(20px, 5vw, 36px);
+}
+.portal .brand {
+  font-size: 22px;
+}
+.portal .brand + small {
+  margin-top: -7px;
+}
+.portal .pill {
+  width: fit-content;
+  color: #115e59;
+  background: #e1f5ef;
+}
+.portal h1 {
+  margin: 0;
+  letter-spacing: -0.035em;
+  font-size: clamp(23px, 5vw, 29px);
+}
+.portal .intro {
+  line-height: 1.6;
+  color: #475569;
+  margin: 0 0 5px;
+}
+.portal .primary {
+  min-height: 48px;
+}
+.portal .manager-link {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 8px;
+  text-align: center;
+}
+.portal .manager-link .link {
+  display: inline-flex;
+  border: none;
+  background: transparent;
+  color: #0f766e;
+  font-weight: 700;
+}
+.portal .manager-link .link:hover {
+  color: #134e4a;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

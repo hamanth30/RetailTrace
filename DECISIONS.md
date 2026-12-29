@@ -80,3 +80,9 @@ Field execution remains independent of schedule creation. A weekly link needs an
 
 ### Management reporting · Phase 7
 Use one filtered, read-only report with view-specific detail pages. Reuse the recommendation snapshot, batched schedule completion projection and issued follow-ups. This keeps aggregates and records consistent within a request at the supplied scale. It loads the full reporting population before slicing details. Revisit database-side aggregation and pagination as activity grows. Keep field and demonstration sessions mutually exclusive in activity reports. Monitor complete saved schedules across both modes with explicit demo counts. Retain inferred candidate labels, overlap flags and actual response codes. No inferred business causes, employee scores, write controls or schema changes.
+
+## Phase 7.1
+Use revocable opaque sessions with separate account lookup transactions. Candidate territory access is provisional. Private activity uses BDM ownership.
+
+## Hybrid assessment revision
+Use in-memory BDM demo sessions behind a local environment flag because auth_sessions requires a real account. This avoids dummy credentials and migration changes. Single-worker restart invalidation is acceptable for this demo.

@@ -77,3 +77,9 @@ FieldVisits.tsx composes existing recommendation, plan and application history t
 
 ## Phase 7 management reporting
 The lazy React management workspace reads a FastAPI GET route. Pydantic validates query filters. The repository opens the same read-only repeatable snapshot used by policy 3.0 and batches historical visitor counts, staff, plans, stops, sessions and actions. The reporting service scopes and aggregates those records before paging. Weekly stops are grouped by both BDM and week. No new persistent objects, background jobs or external services. See [management metrics](MANAGEMENT_METRICS.md).
+
+## Phase 7.1
+The login gate restores an HTTP-only cookie session. Vite proxies /api. Business routers require account scope. See AUTHENTICATION.md and RBAC.md.
+
+## Hybrid assessment revision
+Hybrid access uses a bounded single-worker registry for local BDM sessions. Manager sessions remain in PostgreSQL. See AUTHENTICATION.md. No schema change.

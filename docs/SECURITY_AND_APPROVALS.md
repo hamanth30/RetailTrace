@@ -131,3 +131,6 @@ The existing approval rules remain in force. Schema, read-only checks, demo writ
 
 ## Management access
 Management reports are unauthenticated and include internal information. Keep both servers on trusted loopback. Demo identity selection and report filters provide no authorization. Require authenticated roles, server-enforced scope, audit, retention and access controls before any public use. The reporting endpoint supports GET only. Evidence projections exclude raw coordinates, training labels and identity tokens. Report URLs can include session IDs. Avoid sharing URLs or unmasked captures. Phase 7 approval covered only private read-only checks. Obtain new approval for future sensitive operations.
+
+## Phase 7.1
+Authentication supersedes earlier demo identity guidance. See AUTHENTICATION.md. Migration, provisioning and live checks require separate approvals. Keep .private out of Git, Docker and distribution.

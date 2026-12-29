@@ -63,3 +63,9 @@ The first column describes TASK.md. The implementation choices and tests in the 
 
 ### Phase 7 · management review
 Implemented local read-only reporting at /management. See [Phase 7 verification](docs/PHASE_7.md). Supervisor review is pending. Keep the original assessment email check, clean startup timing, README, demo recording and authorized submission as separate delivery tasks. Do not start Phase 8 automatically.
+
+## Phase 7.1
+Role separation is a project choice. See docs/PHASE_7_1.md. Hold Phase 8 for review.
+
+## Hybrid assessment revision
+Hybrid selection supersedes BDM provisioning. Keep the assessment private and stop at Phase 7.1.

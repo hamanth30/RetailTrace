@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
 
+from ..auth import acting
 from ..params import DB, BCode
 from ..planning.rules import Conflict
 from . import repository, service
@@ -32,7 +33,7 @@ def execute(fn, *args):
 
 @router.post("/visits", status_code=201)
 def start(request: Request, db: DB, body: Start):
-    return execute(service.start, db, request.app.state.settings, body)
+    return execute(service.start, db, request.app.state.settings, acting(request, body))
 
 
 @router.get("/visits/{key}")
@@ -43,7 +44,9 @@ def detail(db: DB, key: UUID, bdm_code: Bdm):
 
 @router.put("/visits/{key}")
 def update(request: Request, db: DB, key: UUID, body: Change):
-    return execute(service.update, db, request.app.state.settings, key, body)
+    return execute(
+        service.update, db, request.app.state.settings, key, acting(request, body)
+    )
 
 
 @router.get("/bdms/{bdm_code}/visits")
@@ -69,5 +72,5 @@ def tasks(db: DB, bdm_code: BCode):
 
 
 @router.patch("/followups/{key}")
-def close(db: DB, key: UUID, body: Close):
-    return execute(repository.close, db, key, body)
+def close(request: Request, db: DB, key: UUID, body: Close):
+    return execute(repository.close, db, key, acting(request, body))

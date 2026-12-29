@@ -5,13 +5,14 @@ from datetime import date, time
 from decimal import Decimal
 from typing import Annotated
 
-from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import select
 
+from . import auth
 from .db import Settings, engine_for
 from .directory import b, directory, o, staff, t, v
 from .domain.priority import Identity
@@ -57,12 +58,15 @@ def one(db, stmt):
     return row
 
 
-@router.get("/health")
+public = APIRouter()
+
+
+@public.get("/health")
 def health():
     return {"status": "ok"}
 
 
-@router.get("/ready")
+@public.get("/ready")
 def ready(db: DB):
     for table in metadata.sorted_tables:
         db.execute(select(table).limit(0))
@@ -70,8 +74,13 @@ def ready(db: DB):
 
 
 @router.get("/bdms")
-def managers(db: DB, page: Paging) -> list[BDM]:
-    return page.fetch(db, staff)
+def managers(request: Request, db: DB, page: Paging) -> list[BDM]:
+    return page.fetch(
+        db,
+        staff.where(b.bdm_code == request.state.actor["bdm_code"])
+        if request.state.actor["role"] == "bdm"
+        else staff,
+    )
 
 
 @router.get("/bdms/{bdm_code}")
@@ -87,11 +96,15 @@ def assigned(bdm_code: BCode, db: DB, page: Paging) -> list[Outlet]:
 
 @router.get("/outlets")
 def stores(
-    db: DB, page: Paging, town: Annotated[str | None, Query(max_length=80)] = None
+    request: Request,
+    db: DB,
+    page: Paging,
+    town: Annotated[str | None, Query(max_length=80)] = None,
 ) -> list[Outlet]:
-    return page.fetch(
-        db, directory.where(o.reporting_town == town) if town else directory
-    )
+    query = directory
+    if request.state.actor["role"] == "bdm":
+        query = query.where(t.n == 1, t.candidate == request.state.actor["bdm_code"])
+    return page.fetch(db, query.where(o.reporting_town == town) if town else query)
 
 
 @router.get("/outlets/{outlet_code}")
@@ -133,7 +146,9 @@ def create_app(settings: Settings):
             if app.state.engine is not None:
                 app.state.engine.dispose()
 
-    api = FastAPI(title="RetailTrace", lifespan=lifespan)
+    api = FastAPI(title="RetailTrace", lifespan=lifespan, openapi_url=None)
+    api.state.demo=auth.DemoSessions()
+    api.state.throttle = auth.Throttle()
 
     @api.exception_handler(RequestValidationError)
     async def invalid(request, exc):
@@ -143,6 +158,8 @@ def create_app(settings: Settings):
     async def log_request(request: Request, call_next):
         try:
             if request.method in ("POST", "PUT", "PATCH"):
+                if request.headers.get("X-RetailTrace") != "1":
+                    return JSONResponse({"detail": "Invalid request"}, 403)
                 origin = request.headers.get("origin")
                 if (
                     origin
@@ -158,10 +175,11 @@ def create_app(settings: Settings):
                         return JSONResponse({"detail": "JSON required"}, 415)
                     if (
                         "content-length" not in request.headers
-                        or int(request.headers["content-length"]) > 65536
+                        or int(request.headers["content-length"])
+                        > (4096 if request.url.path.endswith("/login") else 65536)
                         or "transfer-encoding" in request.headers
                     ):
-                        return JSONResponse({"detail": "Send up to 64 KiB"}, 413)
+                        return JSONResponse({"detail": "Request too large"}, 413)
             response = await call_next(request)
         except Exception:  # noqa: BLE001 - sanitize at the process or HTTP boundary
             response = JSONResponse({"detail": "Service unavailable"}, 503)
@@ -175,16 +193,31 @@ def create_app(settings: Settings):
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_methods=["GET", "PUT", "POST", "PATCH"],
-        allow_headers=["Content-Type"],
+        allow_credentials=True,
+        allow_headers=["Content-Type", "X-RetailTrace"],
     )
 
+    api.include_router(public, prefix=settings.api_prefix)
+    api.include_router(auth.router, prefix=settings.api_prefix)
     api.state.settings = settings
-    api.include_router(management, prefix=settings.api_prefix)
-    api.include_router(guided, prefix=settings.api_prefix)
-    api.include_router(planner, prefix=settings.api_prefix)
+    api.include_router(
+        management,
+        prefix=settings.api_prefix,
+        dependencies=[Depends(auth.manager_only)],
+    )
+    api.include_router(
+        guided, prefix=settings.api_prefix, dependencies=[Depends(auth.authorize)]
+    )
+    api.include_router(
+        planner, prefix=settings.api_prefix, dependencies=[Depends(auth.authorize)]
+    )
     api.state.reference_date = settings.historical_reference_date
-    api.include_router(priorities, prefix=settings.api_prefix)
-    api.include_router(router, prefix=settings.api_prefix)
+    api.include_router(
+        priorities, prefix=settings.api_prefix, dependencies=[Depends(auth.authorize)]
+    )
+    api.include_router(
+        router, prefix=settings.api_prefix, dependencies=[Depends(auth.authorize)]
+    )
     return api
 
 

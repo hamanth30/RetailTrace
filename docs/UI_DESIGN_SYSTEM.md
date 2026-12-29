@@ -22,3 +22,9 @@ Use Create Visit Plan to work on a draft and Saved Visit Plans to inspect persis
 
 ## Management workspace
 Use the seven-item primary navigation with Manage on narrow screens. A responsive five-button report switcher, collapsible filters, mode selector and cards separate operational and historical sections. The billing chart has an adjacent numeric table in a keyboard-scrollable region. Use text alongside progress bars and evidence labels. Mask names, session IDs and free text in screenshots.
+
+## Phase 7.1
+Sign-in replaces the demo selector. BDMs have six business links and header logout. Managers have a read-only sidebar and mobile report buttons.
+
+## Hybrid assessment revision
+The local demo starts with a native BDM selector. Manager Login opens a separate form. Exit Demo clears the current workspace.

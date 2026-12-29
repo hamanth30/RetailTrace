@@ -1,3 +1,6 @@
+import { Gate, type Account } from "./Auth";
+import { Link } from "react-router-dom";
+import type { ReactNode } from "react";
 import { FieldVisits, PlannerTabs } from "./FieldVisits";
 import { Activity, Followups, Start } from "./VisitLinks";
 import Guided from "./Guided";
@@ -51,7 +54,6 @@ const links = [
   { to: "/outlets", title: "Outlets", icon: Store },
   { to: "/visit-history", title: "Visit History", icon: History },
   { to: "/followups", title: "Follow-ups", icon: ClipboardList },
-  { to: "/management", title: "Management Overview", icon: ChartColumn },
 ];
 function Brand() {
   return (
@@ -63,77 +65,95 @@ function Brand() {
 }
 
 export function App() {
-  const staff = useData<BDM[]>("/bdms?limit=100"),
-    config = useData<Config>("/planning-settings");
-  const [code, select] = useState(() => localStorage.getItem("rt.bdm") || "");
-  const bdm = staff.data?.find((b) => b.bdm_code === code);
-  const choose = (v: string) => {
-    localStorage.setItem("rt.bdm", v);
-    select(v);
-  };
-  if (!staff.data || !config.data || !bdm)
-    return (
-      <main className="welcome">
-        <section className="panel">
-          <Brand />
-          <h1>Plan your field week</h1>
-          <p>Every outlet. Every visit. Every insight.</p>
-          {!staff.data || !config.data ? (
-            <Feedback
-              loading="Connecting…"
-              error={
-                staff.error || config.error
-                  ? "Directory unavailable"
-                  : undefined
-              }
-              retry={() => {
-                staff.retry();
-                config.retry();
-              }}
-            />
-          ) : !staff.data.length ? (
-            <p>No managers available.</p>
-          ) : (
-            <>
-              <label>
-                Choose a demo BDM
-                <select value="" onChange={(e) => choose(e.target.value)}>
-                  <option value="" disabled>
-                    Select your territory
-                  </option>
-                  {staff.data.map((b) => (
-                    <option key={b.bdm_code} value={b.bdm_code}>
-                      {b.territory} · {b.name} · {b.bdm_code}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <small>Demo identity selection only. No sign-in.</small>
-            </>
-          )}
-        </section>
-      </main>
-    );
   return (
-    <Workspace
-      key={code}
-      staff={staff.data}
-      bdm={bdm}
-      choose={choose}
-      config={config.data}
-    />
+    <Gate>
+      {(user, logout) =>
+        user.role === "manager" ? (
+          <Owner user={user} logout={logout} />
+        ) : (
+          <Personal user={user} logout={logout} />
+        )
+      }
+    </Gate>
   );
 }
-
+type AccountProps = { user: Account; logout: ReactNode };
+function Owner({ user, logout }: AccountProps) {
+  const staff = useData<BDM[]>("/bdms?limit=100");
+  const q = new URLSearchParams(useLocation().search);
+  return (
+    <div className="shell manager">
+      <aside>
+        <Brand />
+        <small>MANAGEMENT</small>
+        <nav>
+          {Object.entries({
+            overview: "Executive Overview",
+            activity: "BDM Activity",
+            evidence: "Visit Evidence",
+            insights: "Business Insights",
+            followups: "Follow-up Monitoring",
+            plans: "Visit Plan Monitoring",
+          }).map(([v, title]) => (
+            <Link
+              className={
+                (q.has("plansOnly") ? "plans" : q.get("view") || "overview") ===
+                v
+                  ? "active"
+                  : ""
+              }
+              key={v}
+              to={
+                v === "plans"
+                  ? "/management?view=activity&plansOnly=1"
+                  : "/management?view=" + v
+              }
+            >
+              <ChartColumn />
+              {title}
+            </Link>
+          ))}
+        </nav>
+      </aside>
+      <header>
+        <Brand />
+        <b>Management Overview</b>
+        <div className="account">
+          Manager / {user.username}
+          {logout}
+        </div>
+      </header>
+      <main className="content">
+        <Suspense fallback={<p>Loading reports...</p>}>
+          {staff.data ? (
+            <Management staff={staff.data} />
+          ) : (
+            <Feedback {...staff} />
+          )}
+        </Suspense>
+      </main>
+    </div>
+  );
+}
+function Personal({ user, logout }: AccountProps) {
+  const config = useData<Config>("/planning-settings");
+  return config.data ? (
+    <Workspace
+      bdm={{ ...user, name: user.display_name }}
+      config={config.data}
+      logout={logout}
+    />
+  ) : (
+    <Feedback {...config} />
+  );
+}
 function Workspace({
-  staff,
   bdm,
-  choose,
+  logout,
   config,
 }: {
-  staff: BDM[];
   bdm: BDM;
-  choose: (v: string) => void;
+  logout: ReactNode;
   config: Config;
 }) {
   const [week, setWeek] = useState(() => {
@@ -153,8 +173,8 @@ function Workspace({
   const field = ["/field-visits", "/visit-history", "/beat/saved"].includes(
     location.pathname,
   );
-  const management = location.pathname === "/management";
-  const special = management || profileCode || visit || tasks || field;
+
+  const special = profileCode || visit || tasks || field;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname, location.search]);
@@ -163,9 +183,7 @@ function Workspace({
     planPath = "/bdms/" + code + "/beat-plans/" + week;
   const summary = useData<Summary>(special ? "" : path + "/summary");
   const directory = usePages<Rec>(special ? "" : path);
-  const saved = useData<Plan>(
-    management || field || tasks || visit ? "" : planPath,
-  );
+  const saved = useData<Plan>(field || tasks || visit ? "" : planPath);
   const [edited, set] = useState<Plan>(),
     [confirmed, persist] = useState<Plan>();
   const plan = edited || confirmed || (saved.data && draft(saved.data));
@@ -305,38 +323,18 @@ function Workspace({
                 ? "Outlet profile"
                 : current.title}
         </b>
-        <label className="identity">
-          <Users />
-          Demo BDM
-          <select
-            aria-label="Switch demo BDM"
-            value={code}
-            onChange={(e) => {
-              if (
-                (!visit ||
-                  confirm("Switch BDM? Unsaved visit changes will be lost.")) &&
-                discard()
-              )
-                choose(e.target.value);
-            }}
-          >
-            {staff.map((b) => (
-              <option key={b.bdm_code} value={b.bdm_code}>
-                {b.name} · {b.bdm_code} · {b.territory}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="account">
+          <span className="private">
+            {bdm.name}
+            <br />
+            {code} / {bdm.territory}
+          </span>
+          {logout}
+        </div>
       </header>
       <main className="content">
         <WeekContext.Provider value={week}>
-          {management ? (
-            <Suspense
-              fallback={<p role="status">Loading management reports...</p>}
-            >
-              <Management staff={staff} />
-            </Suspense>
-          ) : field ? (
+          {field ? (
             <FieldVisits
               key={location.pathname}
               bdm={bdm}
@@ -391,7 +389,7 @@ function Workspace({
               <div className="top">
                 <div>
                   <div className="eyebrow">
-                    Demo · {bdm.territory} · {code}
+                    BDM · {bdm.territory} · {code}
                   </div>
                   <h1>
                     {planner

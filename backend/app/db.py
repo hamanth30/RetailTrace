@@ -33,12 +33,20 @@ class Settings(BaseSettings):
         return values
 
     app_env: Literal["development", "test", "production"] = "development"
+    assessment_demo: bool=False
     api_prefix: str = Field("/api/v1", pattern=r"^(/[a-zA-Z0-9_-]+)+$")
     cors_origins: list[str] = ["http://127.0.0.1:5173", "http://localhost:5173"]
     business_timezone: Literal["Asia/Kolkata"] = "Asia/Kolkata"
     week_start: int = Field(0, ge=0, le=6)
     weekly_capacity: int = Field(10, gt=0, le=2147483647)
     historical_reference_date: datetime.date = datetime.date(2026, 7, 31)
+
+    @field_validator("cors_origins")
+    @classmethod
+    def narrow(cls, values):
+        if any("*" in origin or origin == "null" for origin in values):
+            raise ValueError("Explicit origins required")
+        return values
 
     @field_validator("database_url")
     @classmethod

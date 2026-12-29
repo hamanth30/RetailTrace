@@ -27,12 +27,12 @@ from scripts.planner_smoke import FrontendHandler
 from scripts.visit_smoke import offline
 
 
-def inspect_state(settings, data):
+def inspect_state(settings, data, revision="0003"):
     engine = engine_for(settings)
     with engine.begin() as db:
         db.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
         assert client_tls(db, engine.url.host)
-        assert db.scalar(text("select version_num from alembic_version")) == "0003"
+        assert db.scalar(text("select version_num from alembic_version")) == revision
         assert sync(db, data, verify=True)["unchanged"] == 8878
         result = [
             db.execute(select(t).order_by(*t.primary_key.columns)).all()

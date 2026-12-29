@@ -12,52 +12,62 @@ import {
 export function Activity({ data, change, q }: Props) {
   return (
     <>
-      <h2>
-        BDM activity · {data.managers.length}{" "}
-        {data.managers.length === 1 ? "manager" : "managers"}
-      </h2>
-      <small>
-        Historical visits use the recorded visitor. Candidates use inferred
-        territory, including ambiguous assignments. Coverage counts distinct
-        high-priority candidates with matching completed visits.
-      </small>
-      {!data.managers.length && <p>No matching BDMs.</p>}
-      <div className="mg-grid">
-        {data.managers.map((b) => (
-          <article key={b.bdm_code} className="panel stack">
-            <div className="row spread wrap">
-              <b>
-                {b.bdm_code} · {b.territory}
-              </b>
-              <span className="private">{b.name}</span>
-            </div>
-            <p>
-              {b.candidates} candidates · {b.ambiguous} ambiguous
-            </p>
-            <small>
-              May–Jul 2026 · {b.historical} visits to {b.unique} outlets
-            </small>
-            <b>
-              {b.activity.completed} completed · {b.activity.active} in progress
-            </b>
-            <small>
-              {b.activity.planned} planned and {b.activity.unplanned} unplanned
-              starts · {b.activity.open} open actions · {b.activity.review} for
-              review · {b.covered}/{b.high} high priority covered
-            </small>
-            <div className="row wrap">
-              <button onClick={() => change({ bdm: q.bdm ? "" : b.bdm_code })}>
-                {q.bdm ? "Clear BDM" : "Inspect BDM"}
-              </button>
-              <button
-                onClick={() => change({ view: "evidence", bdm: b.bdm_code })}
-              >
-                Visit records
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
+      {!q.plansOnly && (
+        <>
+          <h2>
+            BDM activity · {data.managers.length}{" "}
+            {data.managers.length === 1 ? "manager" : "managers"}
+          </h2>
+          <small>
+            Historical visits use the recorded visitor. Candidates use inferred
+            territory, including ambiguous assignments. Coverage counts distinct
+            high-priority candidates with matching completed visits.
+          </small>
+          {!data.managers.length && <p>No matching BDMs.</p>}
+          <div className="mg-grid">
+            {data.managers.map((b) => (
+              <article key={b.bdm_code} className="panel stack">
+                <div className="row spread wrap">
+                  <b>
+                    {b.bdm_code} · {b.territory}
+                  </b>
+                  <span className="private">{b.name}</span>
+                </div>
+                <p>
+                  {b.candidates} candidates · {b.ambiguous} ambiguous
+                </p>
+                <small>
+                  May–Jul 2026 · {b.historical} visits to {b.unique} outlets
+                </small>
+                <b>
+                  {b.activity.completed} completed · {b.activity.active} in
+                  progress
+                </b>
+                <small>
+                  {b.activity.planned} planned and {b.activity.unplanned}{" "}
+                  unplanned starts · {b.activity.open} open actions ·{" "}
+                  {b.activity.review} for review · {b.covered}/{b.high} high
+                  priority covered
+                </small>
+                <div className="row wrap">
+                  <button
+                    onClick={() => change({ bdm: q.bdm ? "" : b.bdm_code })}
+                  >
+                    {q.bdm ? "Clear BDM" : "Inspect BDM"}
+                  </button>
+                  <button
+                    onClick={() =>
+                      change({ view: "evidence", bdm: b.bdm_code })
+                    }
+                  >
+                    Visit records
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
       <h2 id="weekly">Saved weekly plans</h2>
       <small>
         Full weeks across both modes. Target use counts all non-cancelled slots

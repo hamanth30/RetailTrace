@@ -4,7 +4,6 @@ from datetime import date, timedelta
 from decimal import Decimal as D
 
 import pytest
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from backend.app.db import Settings, session
@@ -18,6 +17,7 @@ from backend.app.domain.priority import (
     recommend,
 )
 from backend.app.main import create_app
+from backend.tests.business_client import TestClient
 from scripts.calibrate import DAY, local
 
 

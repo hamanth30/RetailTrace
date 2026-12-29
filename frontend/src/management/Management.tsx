@@ -20,7 +20,12 @@ export default function Management({ staff }: { staff: BDM[] }) {
   const [params, set] = useSearchParams();
   const q = Object.fromEntries(params);
   const view = q.view || "overview";
-  const response = useData<Report>("/management/overview?" + params.toString());
+  const response = useData<Report>(
+    "/management/overview?" +
+      new URLSearchParams(
+        [...params].filter(([k]) => k !== "plansOnly"),
+      ).toString(),
+  );
   const data = response.data;
   const [expanded, expand] = useState(() => window.innerWidth >= 700);
   useEffect(() => {
@@ -49,6 +54,7 @@ export default function Management({ staff }: { staff: BDM[] }) {
       outlet: "",
       ...values,
     };
+    if (values.view && !values.plansOnly) delete next.plansOnly;
     if (values.view)
       for (const k of [
         "topic",
@@ -109,7 +115,7 @@ export default function Management({ staff }: { staff: BDM[] }) {
     <div className="mg stack">
       <div className="row spread wrap">
         <div>
-          <small className="eyebrow">DEMONSTRATION WORKSPACE · READ ONLY</small>
+          <small className="eyebrow">MANAGER WORKSPACE · READ ONLY</small>
           <h1>Management Overview</h1>
         </div>
         <label>
@@ -124,19 +130,24 @@ export default function Management({ staff }: { staff: BDM[] }) {
         </label>
       </div>
       <small>
-        Local demo without authentication. Use report filters independently of
-        the BDM workspace.
+        Organization-wide reporting. Business records are read only.
       </small>
       <div className="mg-tabs">
         {Object.entries(tabs).map(([v, title]) => (
           <button
             key={v}
-            aria-pressed={v === view}
+            aria-pressed={!q.plansOnly && v === view}
             onClick={() => change({ view: v })}
           >
             {title}
           </button>
         ))}
+        <button
+          aria-pressed={!!q.plansOnly}
+          onClick={() => change({ view: "activity", plansOnly: "1" })}
+        >
+          Visit Plan Monitoring
+        </button>
       </div>
       <div className="panel stack">
         <div className="row spread wrap">

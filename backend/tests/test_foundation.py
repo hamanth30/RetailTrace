@@ -2,11 +2,11 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from backend.app.db import Settings, session
 from backend.app.main import create_app
+from backend.tests.business_client import TestClient
 from scripts.import_data import bdms, billing, convert, headers, load, outlets, visits
 
 
@@ -48,4 +48,4 @@ def test_api():
         app.dependency_overrides[session] = lambda: None
         for path in ["bdms/bad", "outlets/bad", "outlets?limit=101", "bdms?offset=-1"]:
             assert client.get(path).status_code == 422
-        assert len(app.openapi()["paths"]) == 22
+        assert len(app.openapi()["paths"]) == 27

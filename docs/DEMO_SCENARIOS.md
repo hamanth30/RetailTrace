@@ -36,3 +36,9 @@ Inspect OA0099 and OA0818 in the original file. The registered points coincide. 
 
 ## Management review · no writes
 Open Management Overview in field mode. Compare June and July observations, including missing outlets. Open a high-priority band and select BDM009 in BDM Activity. Expand the week beginning 28 December 2026 and review its labelled demo completion. Reset filters to see the separate active field session. Review its evidence without changing it. Switch to Demo only under Business Insights, choose Not discussed, then open the linked session from Follow-up Monitoring. Never describe those simulated responses as retailer facts.
+
+## Phase 7.1
+After provisioning sign in privately as bdm009 to review the existing session. Log out and use the separate manager account for monitoring. Keep credentials out of recordings. Earlier selector instructions are historical.
+
+## Hybrid assessment revision
+Use the README demo command, choose BDM009 and continue. Exit Demo before entering Manager Login. Preserve the existing draft.

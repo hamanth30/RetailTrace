@@ -123,3 +123,9 @@ Example GET `/api/v1/management/overview?view=activity&bdm=BDM009&week=2026-12-2
 ```
 
 See [management guide](MANAGEMENT_OVERVIEW.md) for filter scopes.
+
+## Phase 7.1
+Earlier business examples require sign-in. JSON POST auth/login accepts username and password. GET auth/me returns user_id, username, display_name, role, bdm_code and territory. POST auth/logout accepts an empty JSON object. Use X-RetailTrace with value 1 on mutations. Throttling returns 429. See RBAC.md.
+
+## Hybrid assessment revision
+GET /api/v1/auth/profiles returns the source directory limited to bdm_code, name and territory or [] when disabled. POST /api/v1/auth/demo accepts only bdm_code with the existing JSON and CSRF requirements. Unknown code returns 404, disabled mode 403, extra role input 422. Use auth/me and auth/logout for both modes.

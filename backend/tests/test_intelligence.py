@@ -4,12 +4,12 @@ from collections import Counter
 from datetime import date
 
 import pytest
-from fastapi.testclient import TestClient
 
 from backend.app import intelligence
 from backend.app.db import Settings, session
 from backend.app.domain.preparation import CHANNELS, prepare
 from backend.app.main import create_app
+from backend.tests.business_client import TestClient
 from scripts.calibrate import DAY, local
 from scripts.import_data import billing, load, outlets, visits
 

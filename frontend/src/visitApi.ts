@@ -1,4 +1,4 @@
-import { base } from "./api";
+import { base, secureFetch } from "./api";
 export type Task = { description: string; due: string };
 export type Follow = Task & {
   id: string;
@@ -60,7 +60,7 @@ export async function write<T>(
   method: string,
   data: unknown,
 ): Promise<T> {
-  const res = await fetch(base + path, {
+  const res = await secureFetch(base + path, {
     method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),

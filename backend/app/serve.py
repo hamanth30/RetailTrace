@@ -9,6 +9,7 @@ app = factory()
 
 
 @app.get("/visits/{key}", include_in_schema=False)
+@app.get("/login", include_in_schema=False)
 @app.get("/management", include_in_schema=False)
 @app.get("/field-visits", include_in_schema=False)
 @app.get("/visit-history", include_in_schema=False)

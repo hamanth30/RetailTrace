@@ -1,6 +1,6 @@
 # Management Overview
 
-Start the local API and Vite using [local setup](LOCAL_SETUP.md). Select a demo BDM and open **Management Overview** (Manage on mobile) at `/management`. The header selector remains the BDM workspace context. Reporting starts across all territories. This is a trusted local demonstration without authentication. Keep the API on loopback.
+Sign in as manager at /login. The manager shell opens /management. Use report filters for BDM scope. Keep the assessment service private.
 
 ## Reviewing a week
 

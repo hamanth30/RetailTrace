@@ -124,3 +124,6 @@ Outlet lookup index plus two partial unique indexes enforce one active visit per
 | created_at, closed_at | TIMESTAMPTZ events with null closure only for open actions |
 
 Follow-ups have their own table because they can change after the visit locks. See [transaction rules](GUIDED_VISITS.md) and [location semantics](VISIT_VERIFICATION.md).
+
+## Phase 7.1
+0004 adds app_users with UUID primary key, unique normalized username, Argon2id hash, active flag, role and timestamps. BDM accounts require a unique bdms foreign key. Managers require a null mapping. auth_sessions has a digest primary key, indexed user FK, creation, indexed expiry after creation and optional revocation timestamps.

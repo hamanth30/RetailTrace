@@ -3,7 +3,6 @@ from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from backend.app.db import Settings, session
@@ -14,6 +13,7 @@ from backend.app.visits import repository as repo
 from backend.app.visits import service as svc
 from backend.app.visits.evidence import classify, demo_code, distance, identify, locate
 from backend.app.visits.models import Change, Close, Draft, Location, Start, Task
+from backend.tests.business_client import TestClient
 from scripts.calibrate import local
 from scripts.import_data import load, outlets
 
